@@ -28,7 +28,6 @@ export default function Home() {
   const [sim, setSim] = useState<SimulationResult | null>(null);
   const [constants, setConstants] = useState<Constants | null>(null);
   const [presets, setPresets] = useState<Preset[]>([]);
-  const [progress, setProgress] = useState(0);
   const [loadingHero, setLoadingHero] = useState(true);
 
   useEffect(() => {
@@ -46,7 +45,6 @@ export default function Home() {
       .then((res) => {
         if (active) {
           setSim(res);
-          setProgress(0);
         }
       })
       .catch((err) => {
@@ -60,20 +58,6 @@ export default function Home() {
       ctrl.abort();
     };
   }, [heroPreset]);
-
-  useEffect(() => {
-    if (!sim) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      setProgress((prev) => (prev + dt * 0.075) % 1);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [sim]);
 
   const massRatio = sim
     ? Math.min(sim.config.m1, sim.config.m2) / Math.max(sim.config.m1, sim.config.m2)
@@ -150,7 +134,8 @@ export default function Home() {
                 <OrbitScene
                   series={sim?.series ?? null}
                   reducedRelative={sim?.reducedModel?.relative ?? null}
-                  progress={progress}
+                  progress={0}
+                  autoAdvanceSpeed={0.075}
                   massRatio={massRatio}
                   showTrajectories
                   showVelocityVectors

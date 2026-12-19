@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, constants as zlibConstants, gzipSync } from 'node:zlib';
 import express, { type Request, type Response } from 'express';
 import { G_SI, M_EARTH, M_MOON, M_SUN, MASS_UNITS } from './server/constants.ts';
 import { runFullAudit } from './server/audit.ts';
@@ -28,22 +29,93 @@ const DIST_DIR = path.resolve(FRONTEND_DIR, 'dist');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
-function jsonSafe<T>(value: T): T {
-  if (typeof value === 'number') {
-    return (Number.isFinite(value) ? value : null) as T;
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => jsonSafe(item)) as T;
-  }
-  if (value && typeof value === 'object') {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) {
-      out[k] = jsonSafe(v);
-    }
-    return out as T;
-  }
-  return value;
+function nonFiniteReplacer(_key: string, value: unknown): unknown {
+  return typeof value === 'number' && !Number.isFinite(value) ? null : value;
 }
+
+interface EncodedPayload {
+  raw: string;
+  byteLength: number;
+  br?: Buffer;
+  gz?: Buffer;
+}
+
+function encodeJsonPayload(json: string): EncodedPayload {
+  const byteLength = Buffer.byteLength(json, 'utf8');
+  return { raw: json, byteLength };
+}
+
+function serializePayload(value: unknown): EncodedPayload {
+  return encodeJsonPayload(JSON.stringify(value, nonFiniteReplacer));
+}
+
+function sendEncodedJson(req: Request, res: Response, entry: EncodedPayload, cacheControl?: string): void {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (cacheControl) {
+    res.setHeader('Cache-Control', cacheControl);
+  }
+  if (entry.byteLength >= 1024) {
+    const ae = String(req.headers['accept-encoding'] ?? '');
+    if (ae.includes('br')) {
+      if (!entry.br) {
+        entry.br = brotliCompressSync(entry.raw, {
+          params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 4 },
+        });
+      }
+      res.setHeader('Content-Encoding', 'br');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.send(entry.br);
+      return;
+    }
+    if (ae.includes('gzip')) {
+      if (!entry.gz) {
+        entry.gz = gzipSync(entry.raw, { level: 6 });
+      }
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.send(entry.gz);
+      return;
+    }
+  }
+  res.send(entry.raw);
+}
+
+function sendJson(req: Request, res: Response, value: unknown, cacheControl?: string): void {
+  sendEncodedJson(req, res, serializePayload(value), cacheControl);
+}
+
+const RESPONSE_CACHE_LIMIT = 64;
+const responseCache = new Map<string, EncodedPayload>();
+
+function cacheGetPayload(key: string): EncodedPayload | undefined {
+  const hit = responseCache.get(key);
+  if (!hit) return undefined;
+  responseCache.delete(key);
+  responseCache.set(key, hit);
+  return hit;
+}
+
+function cacheSetPayload(key: string, entry: EncodedPayload): void {
+  if (responseCache.size >= RESPONSE_CACHE_LIMIT) {
+    const oldest = responseCache.keys().next().value;
+    if (oldest !== undefined) responseCache.delete(oldest);
+  }
+  responseCache.set(key, entry);
+}
+
+// Pre-serialize static catalog endpoints once at startup
+const STATIC_CONSTANTS_PAYLOAD = serializePayload({
+  units: 'SI (metre, kilogram, second)',
+  G: G_SI,
+  G_unit: 'm^3 kg^-1 s^-2',
+  massUnits: MASS_UNITS,
+  referenceMasses: { earth: M_EARTH, moon: M_MOON, sun: M_SUN },
+  solvers: SUPPORTED_SOLVERS.map((id) => ({ id, label: SOLVER_LABELS[id] })),
+  dimensions: 2,
+});
+const STATIC_PRESETS_PAYLOAD = serializePayload({ presets: listPresets() });
+const STATIC_EXPERIMENTS_PAYLOAD = serializePayload({ experiments: listExperiments() });
+let cachedAuditPayload: EncodedPayload | null = null;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -185,20 +257,12 @@ async function startServer() {
     });
   });
 
-  app.get('/api/constants', (_req: Request, res: Response) => {
-    res.json({
-      units: 'SI (metre, kilogram, second)',
-      G: G_SI,
-      G_unit: 'm^3 kg^-1 s^-2',
-      massUnits: MASS_UNITS,
-      referenceMasses: { earth: M_EARTH, moon: M_MOON, sun: M_SUN },
-      solvers: SUPPORTED_SOLVERS.map((id) => ({ id, label: SOLVER_LABELS[id] })),
-      dimensions: 2,
-    });
+  app.get('/api/constants', (req: Request, res: Response) => {
+    sendEncodedJson(req, res, STATIC_CONSTANTS_PAYLOAD, 'public, max-age=3600');
   });
 
-  app.get('/api/presets', (_req: Request, res: Response) => {
-    res.json({ presets: listPresets() });
+  app.get('/api/presets', (req: Request, res: Response) => {
+    sendEncodedJson(req, res, STATIC_PRESETS_PAYLOAD, 'public, max-age=3600');
   });
 
   // Calculator
@@ -271,21 +335,19 @@ async function startServer() {
         },
       ];
 
-      res.json(
-        jsonSafe({
-          input: { m1: m1Input, m2: m2Input, unit },
-          si: { m1, m2, mu, totalMass: M },
-          results: {
-            body1Mass: m1,
-            body2Mass: m2,
-            totalMass: M,
-            reducedMass: mu,
-            reducedToTotalRatio: ratio,
-            reducedToLighterRatio: mu / Math.min(m1, m2),
-          },
-          steps,
-        }),
-      );
+      sendJson(req, res, {
+        input: { m1: m1Input, m2: m2Input, unit },
+        si: { m1, m2, mu, totalMass: M },
+        results: {
+          body1Mass: m1,
+          body2Mass: m2,
+          totalMass: M,
+          reducedMass: mu,
+          reducedToTotalRatio: ratio,
+          reducedToLighterRatio: mu / Math.min(m1, m2),
+        },
+        steps,
+      });
     } catch (err) {
       handleApiError(res, err);
     }
@@ -305,23 +367,21 @@ async function startServer() {
           const reducedIdx = sampleIndices(reduced.time.length, cfg.sampleLimit);
           const rSer = serializeReducedMass(reduced);
           const runtimeMs = performance.now() - start;
-          return res.json(
-            jsonSafe({
-              ...out,
-              reducedModel: {
-                relative: roundList2D(reducedIdx.map((i) => reduced.r[i])),
-                relativeVelocity: roundList2D(reducedIdx.map((i) => reduced.v[i])),
-                energyDrift: rSer.energyDrift,
-                angularMomentumDrift: rSer.angularMomentumDrift,
-              },
-              runtimeMs,
-            }),
-          );
+          return sendJson(req, res, {
+            ...out,
+            reducedModel: {
+              relative: roundList2D(reducedIdx.map((i) => reduced.r[i])),
+              relativeVelocity: roundList2D(reducedIdx.map((i) => reduced.v[i])),
+              energyDrift: rSer.energyDrift,
+              angularMomentumDrift: rSer.angularMomentumDrift,
+            },
+            runtimeMs,
+          });
         } catch {
           // If reduced-mass overlay fails independently, still return the valid two-body result
         }
       }
-      res.json(jsonSafe(out));
+      sendJson(req, res, out);
     } catch (err) {
       handleApiError(res, err);
     }
@@ -332,7 +392,7 @@ async function startServer() {
       const body = requireBodyObject(req);
       const cfg = configFromBody(body);
       const result = simulateReducedMass(cfg);
-      res.json(jsonSafe(serializeReducedMass(result)));
+      sendJson(req, res, serializeReducedMass(result));
     } catch (err) {
       handleApiError(res, err);
     }
@@ -342,6 +402,13 @@ async function startServer() {
     try {
       const body = requireBodyObject(req);
       const cfg = configFromPresetBody(body);
+      const presetId = typeof body.presetId === 'string' ? body.presetId : '';
+      const cacheKey = `preset:${presetId}:${cfg.solver}:${cfg.totalTime}:${cfg.dt}:${cfg.sampleLimit}`;
+      const cached = cacheGetPayload(cacheKey);
+      if (cached) {
+        return sendEncodedJson(req, res, cached);
+      }
+
       const start = performance.now();
       const simBody = simulateTwoBody(cfg);
       const reduced = simulateReducedMass(cfg);
@@ -349,19 +416,19 @@ async function startServer() {
       const out = serializeTwoBody(simBody);
       const reducedIdx = sampleIndices(reduced.time.length, cfg.sampleLimit);
       const rSer = serializeReducedMass(reduced);
-      res.json(
-        jsonSafe({
-          ...out,
-          reducedModel: {
-            relative: roundList2D(reducedIdx.map((i) => reduced.r[i])),
-            relativeVelocity: roundList2D(reducedIdx.map((i) => reduced.v[i])),
-            energyDrift: rSer.energyDrift,
-            angularMomentumDrift: rSer.angularMomentumDrift,
-          },
-          runtimeMs,
-          presetId: typeof body.presetId === 'string' ? body.presetId : '',
-        }),
-      );
+      const payload = serializePayload({
+        ...out,
+        reducedModel: {
+          relative: roundList2D(reducedIdx.map((i) => reduced.r[i])),
+          relativeVelocity: roundList2D(reducedIdx.map((i) => reduced.v[i])),
+          energyDrift: rSer.energyDrift,
+          angularMomentumDrift: rSer.angularMomentumDrift,
+        },
+        runtimeMs,
+        presetId,
+      });
+      cacheSetPayload(cacheKey, payload);
+      sendEncodedJson(req, res, payload);
     } catch (err) {
       handleApiError(res, err);
     }
@@ -370,16 +437,28 @@ async function startServer() {
   app.post('/api/simulation/compare', (req: Request, res: Response) => {
     try {
       const body = requireBodyObject(req);
-      const cfg = body.presetId !== undefined ? configFromPresetBody(body) : configFromBody(body);
-      res.json(jsonSafe(compareModels(cfg)));
+      const isPreset = body.presetId !== undefined;
+      const cfg = isPreset ? configFromPresetBody(body) : configFromBody(body);
+      if (isPreset) {
+        const presetId = typeof body.presetId === 'string' ? body.presetId : '';
+        const cacheKey = `compare:${presetId}:${cfg.solver}:${cfg.totalTime}:${cfg.dt}:${cfg.sampleLimit}`;
+        const cached = cacheGetPayload(cacheKey);
+        if (cached) {
+          return sendEncodedJson(req, res, cached);
+        }
+        const payload = serializePayload(compareModels(cfg));
+        cacheSetPayload(cacheKey, payload);
+        return sendEncodedJson(req, res, payload);
+      }
+      sendJson(req, res, compareModels(cfg));
     } catch (err) {
       handleApiError(res, err);
     }
   });
 
   // Experiments
-  app.get('/api/experiments', (_req: Request, res: Response) => {
-    res.json({ experiments: listExperiments() });
+  app.get('/api/experiments', (req: Request, res: Response) => {
+    sendEncodedJson(req, res, STATIC_EXPERIMENTS_PAYLOAD, 'public, max-age=3600');
   });
 
   app.post('/api/experiments/:experimentId/run', (req: Request, res: Response) => {
@@ -398,16 +477,30 @@ async function startServer() {
           }
         }
       }
-      res.json(jsonSafe(runExperiment(experimentId, cleanParams)));
+      const paramEntries = Object.entries(cleanParams).sort(([a], [b]) => a.localeCompare(b));
+      const cacheKey = `exp:${experimentId}:${JSON.stringify(paramEntries)}`;
+      const cached = cacheGetPayload(cacheKey);
+      if (cached) {
+        return sendEncodedJson(req, res, cached);
+      }
+      const payload = serializePayload(runExperiment(experimentId, cleanParams));
+      cacheSetPayload(cacheKey, payload);
+      sendEncodedJson(req, res, payload);
     } catch (err) {
       handleApiError(res, err);
     }
   });
 
   // Scientific Audit & QA
-  app.get('/api/audit/run', (_req: Request, res: Response) => {
+  app.get('/api/audit/run', (req: Request, res: Response) => {
     try {
-      res.json(jsonSafe(runFullAudit()));
+      const refresh = req.query.refresh === '1';
+      if (!refresh && cachedAuditPayload) {
+        return sendEncodedJson(req, res, cachedAuditPayload);
+      }
+      const payload = serializePayload(runFullAudit());
+      cachedAuditPayload = payload;
+      sendEncodedJson(req, res, payload);
     } catch (err) {
       handleApiError(res, err);
     }
@@ -443,8 +536,24 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(DIST_DIR));
+    app.use(
+      '/assets',
+      express.static(path.resolve(DIST_DIR, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      }),
+    );
+    app.use(
+      express.static(DIST_DIR, {
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      }),
+    );
     app.get('{*splat}', (_req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.resolve(DIST_DIR, 'index.html'));
     });
   }

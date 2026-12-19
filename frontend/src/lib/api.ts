@@ -15,6 +15,26 @@ import type {
 
 const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
+// Bounded client-side LRU cache for deterministic API responses so tab/preset switching is instant
+const CLIENT_CACHE_LIMIT = 40;
+const clientCache = new Map<string, unknown>();
+
+function cacheGet<T>(key: string): T | undefined {
+  if (!clientCache.has(key)) return undefined;
+  const val = clientCache.get(key) as T;
+  clientCache.delete(key);
+  clientCache.set(key, val);
+  return val;
+}
+
+function cacheSet(key: string, value: unknown): void {
+  if (clientCache.size >= CLIENT_CACHE_LIMIT) {
+    const oldest = clientCache.keys().next().value;
+    if (oldest !== undefined) clientCache.delete(oldest);
+  }
+  clientCache.set(key, value);
+}
+
 export class ApiError extends Error {
   status?: number;
   constructor(message: string, status?: number) {
@@ -94,16 +114,32 @@ async function request<T>(
   }
 }
 
+async function cachedRequest<T>(
+  cacheKey: string,
+  path: string,
+  init?: RequestInit,
+  timeoutMs = 30000,
+): Promise<T> {
+  if (init?.signal?.aborted) {
+    throw new DOMException('Request aborted', 'AbortError');
+  }
+  const hit = cacheGet<T>(cacheKey);
+  if (hit !== undefined) return hit;
+  const data = await request<T>(path, init, timeoutMs);
+  cacheSet(cacheKey, data);
+  return data;
+}
+
 export function fetchHealth(signal?: AbortSignal): Promise<Health> {
   return request<Health>('/api/health', { signal }, 5000);
 }
 
 export function fetchConstants(signal?: AbortSignal): Promise<Constants> {
-  return request<Constants>('/api/constants', { signal });
+  return cachedRequest<Constants>('get:/api/constants', '/api/constants', { signal });
 }
 
 export async function fetchPresets(signal?: AbortSignal): Promise<Preset[]> {
-  const res = await request<{ presets: Preset[] }>('/api/presets', { signal });
+  const res = await cachedRequest<{ presets: Preset[] }>('get:/api/presets', '/api/presets', { signal });
   return res.presets;
 }
 
@@ -127,11 +163,16 @@ export function runPresetSimulation(
   options: { solver?: SolverId; timeScale?: number; stepScale?: number } = {},
   signal?: AbortSignal,
 ): Promise<SimulationResult> {
-  return request<SimulationResult>('/api/simulation/preset', {
-    method: 'POST',
-    body: JSON.stringify({ presetId, ...options }),
-    signal,
-  });
+  const body = { presetId, ...options };
+  return cachedRequest<SimulationResult>(
+    `preset:${presetId}:${options.solver ?? ''}:${options.timeScale ?? ''}:${options.stepScale ?? ''}`,
+    '/api/simulation/preset',
+    {
+      method: 'POST',
+      body: JSON.stringify(body),
+      signal,
+    },
+  );
 }
 
 export function runTwoBodySimulation(
@@ -162,11 +203,16 @@ export function runPresetComparison(
   options: { solver?: SolverId; timeScale?: number; stepScale?: number } = {},
   signal?: AbortSignal,
 ): Promise<CompareResult> {
-  return request<CompareResult>('/api/simulation/compare', {
-    method: 'POST',
-    body: JSON.stringify({ presetId, ...options }),
-    signal,
-  });
+  const body = { presetId, ...options };
+  return cachedRequest<CompareResult>(
+    `compare:${presetId}:${options.solver ?? ''}:${options.timeScale ?? ''}:${options.stepScale ?? ''}`,
+    '/api/simulation/compare',
+    {
+      method: 'POST',
+      body: JSON.stringify(body),
+      signal,
+    },
+  );
 }
 
 export function runCustomComparison(
@@ -181,7 +227,11 @@ export function runCustomComparison(
 }
 
 export async function fetchExperimentIndex(signal?: AbortSignal): Promise<ExperimentSummary[]> {
-  const res = await request<{ experiments: ExperimentSummary[] }>('/api/experiments', { signal });
+  const res = await cachedRequest<{ experiments: ExperimentSummary[] }>(
+    'get:/api/experiments',
+    '/api/experiments',
+    { signal },
+  );
   return res.experiments;
 }
 
@@ -190,13 +240,22 @@ export function runExperiment(
   parameters: Record<string, number> = {},
   signal?: AbortSignal,
 ): Promise<ExperimentResult> {
-  return request<ExperimentResult>(`/api/experiments/${encodeURIComponent(experimentId)}/run`, {
-    method: 'POST',
-    body: JSON.stringify({ parameters }),
-    signal,
-  });
+  const paramKey = JSON.stringify(parameters);
+  return cachedRequest<ExperimentResult>(
+    `exp:${experimentId}:${paramKey}`,
+    `/api/experiments/${encodeURIComponent(experimentId)}/run`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ parameters }),
+      signal,
+    },
+  );
 }
 
-export function runScientificAudit(signal?: AbortSignal): Promise<AuditReport> {
-  return request<AuditReport>('/api/audit/run', { signal }, 60000);
+export function runScientificAudit(signal?: AbortSignal, forceRefresh = false): Promise<AuditReport> {
+  if (forceRefresh) {
+    clientCache.delete('get:/api/audit/run');
+  }
+  const url = forceRefresh ? '/api/audit/run?refresh=1' : '/api/audit/run';
+  return cachedRequest<AuditReport>('get:/api/audit/run', url, { signal }, 60000);
 }

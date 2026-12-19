@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Play, Pause, RotateCcw, Download, Box, LineChart as ChartIcon } from 'lucide-react';
 import { OrbitScene, type CameraPreset } from '../three/OrbitScene';
@@ -101,7 +101,7 @@ export default function ModelComparison() {
   }, []);
 
   useEffect(() => {
-    if (!playing || !data) return;
+    if (!playing || !data || viewMode !== '3d') return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -112,7 +112,7 @@ export default function ModelComparison() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, data]);
+  }, [playing, data, viewMode]);
 
   const handleExportCsv = () => {
     if (!data) return;
@@ -130,6 +130,56 @@ export default function ModelComparison() {
       `orbitlab_comparison_${customActive ? 'custom' : presetId}_${solver}.csv`,
     );
   };
+
+  const compareCharts = useMemo(() => {
+    if (!data) return null;
+    const orig = data.series.originalRelative.filter(isVec2);
+    const red = data.series.reducedRelative.filter(isVec2);
+    return {
+      compareMode: {
+        originalRelative: data.series.originalRelative,
+        reducedRelative: data.series.reducedRelative,
+      },
+      traj2dTraces: [
+        {
+          x: orig.map((p) => p[0]),
+          y: orig.map((p) => p[1]),
+          name: 'الجسمين النسبي (r₁ − r₂)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.body2, width: 3 },
+        },
+        {
+          x: red.map((p) => p[0]),
+          y: red.map((p) => p[1]),
+          name: 'الكتلة المختزلة (μ)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.reduced, width: 1.8, dash: 'dash' },
+        },
+      ],
+      deltaRTraces: [
+        {
+          x: data.series.time,
+          y: data.series.positionDifference,
+          name: 'Δr(t)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: '#f5b841', width: 2 },
+        },
+      ],
+      deltaVTraces: [
+        {
+          x: data.series.time,
+          y: data.series.velocityDifference,
+          name: 'Δv(t)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: '#38bdf8', width: 2 },
+        },
+      ],
+    };
+  }, [data]);
 
   return (
     <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-10 md:py-12 space-y-7 animate-rise">
@@ -276,10 +326,7 @@ export default function ModelComparison() {
             {viewMode === '3d' ? (
               <div className="relative h-[400px] md:h-[440px] bg-[#05080f]">
                 <OrbitScene
-                  compareMode={{
-                    originalRelative: data.series.originalRelative,
-                    reducedRelative: data.series.reducedRelative,
-                  }}
+                  compareMode={compareCharts?.compareMode ?? null}
                   progress={progress}
                   showTrajectories
                   showGrid
@@ -294,24 +341,7 @@ export default function ModelComparison() {
                   xTitle="r_x (m)"
                   yTitle="r_y (m)"
                   exportName={`orbitlab_reduced_comparison_${presetId}_${solver}`}
-                  traces={[
-                    {
-                      x: data.series.originalRelative.filter(isVec2).map((p) => p[0]),
-                      y: data.series.originalRelative.filter(isVec2).map((p) => p[1]),
-                      name: 'الجسمين النسبي (r₁ − r₂)',
-                      type: 'scatter',
-                      mode: 'lines',
-                      line: { color: PHYSICS_COLORS.body2, width: 3 },
-                    },
-                    {
-                      x: data.series.reducedRelative.filter(isVec2).map((p) => p[0]),
-                      y: data.series.reducedRelative.filter(isVec2).map((p) => p[1]),
-                      name: 'الكتلة المختزلة (μ)',
-                      type: 'scatter',
-                      mode: 'lines',
-                      line: { color: PHYSICS_COLORS.reduced, width: 1.8, dash: 'dash' },
-                    },
-                  ]}
+                  traces={compareCharts?.traj2dTraces ?? []}
                 />
               </div>
             )}
@@ -427,16 +457,7 @@ export default function ModelComparison() {
               xTitle="Time t (s)"
               yTitle="Position Error Δr (m)"
               exportName={`orbitlab_delta_r_${presetId}_${solver}`}
-              traces={[
-                {
-                  x: data.series.time,
-                  y: data.series.positionDifference,
-                  name: 'Δr(t)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#f5b841', width: 2 },
-                },
-              ]}
+              traces={compareCharts?.deltaRTraces ?? []}
             />
             <PlotlyChart
               title="خطأ السرعة Δv(t)"
@@ -444,16 +465,7 @@ export default function ModelComparison() {
               xTitle="Time t (s)"
               yTitle="Velocity Error Δv (m/s)"
               exportName={`orbitlab_delta_v_${presetId}_${solver}`}
-              traces={[
-                {
-                  x: data.series.time,
-                  y: data.series.velocityDifference,
-                  name: 'Δv(t)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#38bdf8', width: 2 },
-                },
-              ]}
+              traces={compareCharts?.deltaVTraces ?? []}
             />
           </div>
         </>

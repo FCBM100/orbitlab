@@ -54,7 +54,7 @@ export default function Verification() {
   const abortRef = useRef<AbortController | null>(null);
   const reqIdRef = useRef(0);
 
-  const execute = useCallback(async () => {
+  const execute = useCallback(async (forceRefresh = false) => {
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -62,7 +62,7 @@ export default function Verification() {
     setLoading(true);
     setError(null);
     try {
-      const data = await runScientificAudit(ctrl.signal);
+      const data = await runScientificAudit(ctrl.signal, forceRefresh);
       if (reqId !== reqIdRef.current) return;
       setReport(data);
     } catch (err) {
@@ -74,7 +74,7 @@ export default function Verification() {
   }, []);
 
   useEffect(() => {
-    execute();
+    execute(false);
     return () => {
       reqIdRef.current++;
       abortRef.current?.abort();
@@ -154,7 +154,7 @@ export default function Verification() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={execute}
+              onClick={() => execute(true)}
               disabled={loading}
               className="obs-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
             >
@@ -193,7 +193,7 @@ export default function Verification() {
         }
       />
 
-      {error && <AlertBox message={error} onRetry={execute} />}
+      {error && <AlertBox message={error} onRetry={() => execute(true)} />}
       {loading && !report && (
         <LoadingState label="جارٍ تنفيذ 80 فحصاً واختباراً فيزيائياً وعددياً وحساب جداول التقارب..." />
       )}

@@ -210,7 +210,9 @@ export function createStarfield(count = 320, radius = 48): THREE.InstancedMesh {
   return mesh;
 }
 
-export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE.Mesh {
+let cachedGridCanvas: HTMLCanvasElement | null = null;
+function getPolarGridCanvas(): HTMLCanvasElement {
+  if (cachedGridCanvas) return cachedGridCanvas;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 1024;
@@ -219,7 +221,6 @@ export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE
 
   const cx = 512;
   const cy = 512;
-  // Soft radial backing wash
   const bg = ctx.createRadialGradient(cx, cy, 40, cx, cy, 500);
   bg.addColorStop(0, 'rgba(30, 41, 59, 0.24)');
   bg.addColorStop(0.7, 'rgba(15, 23, 42, 0.14)');
@@ -227,7 +228,6 @@ export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Subtle Cartesian ticks
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 16; i++) {
@@ -242,7 +242,6 @@ export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE
     ctx.stroke();
   }
 
-  // Polar concentric calibration rings
   for (let r = 80; r <= 480; r += 80) {
     ctx.strokeStyle = r === 240 ? 'rgba(245, 158, 11, 0.26)' : 'rgba(148, 163, 184, 0.22)';
     ctx.lineWidth = r === 240 ? 2 : 1.25;
@@ -251,7 +250,6 @@ export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE
     ctx.stroke();
   }
 
-  // Principal axes
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -261,7 +259,6 @@ export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE
   ctx.lineTo(cx, 992);
   ctx.stroke();
 
-  // Azimuth tick marks
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
   for (let deg = 0; deg < 360; deg += 15) {
     const rad = (deg * Math.PI) / 180;
@@ -272,9 +269,14 @@ export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE
     ctx.stroke();
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
+  cachedGridCanvas = canvas;
+  return canvas;
+}
+
+export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE.Mesh {
+  const texture = new THREE.CanvasTexture(getPolarGridCanvas());
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
   const geo = new THREE.PlaneGeometry(size, size);
   const mat = new THREE.MeshBasicMaterial({
@@ -291,69 +293,76 @@ export function createPolarGrid(renderer: THREE.WebGLRenderer, size = 24): THREE
   return mesh;
 }
 
+let cachedSolarCanvas: HTMLCanvasElement | null = null;
 export function createSolarTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#f59e0b');
-  grad.addColorStop(0.5, '#fbbf24');
-  grad.addColorStop(1, '#d97706');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
+  if (!cachedSolarCanvas) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#f59e0b');
+    grad.addColorStop(0.5, '#fbbf24');
+    grad.addColorStop(1, '#d97706');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
 
-  let s = 1337;
-  const rand = () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-  for (let i = 0; i < 600; i++) {
-    const x = rand() * 512;
-    const y = rand() * 256;
-    const r = 3 + rand() * 16;
-    ctx.fillStyle = rand() > 0.45 ? 'rgba(255, 247, 205, 0.14)' : 'rgba(180, 83, 9, 0.16)';
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    let s = 1337;
+    const rand = () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+    for (let i = 0; i < 600; i++) {
+      const x = rand() * 512;
+      const y = rand() * 256;
+      const r = 3 + rand() * 16;
+      ctx.fillStyle = rand() > 0.45 ? 'rgba(255, 247, 205, 0.14)' : 'rgba(180, 83, 9, 0.16)';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    cachedSolarCanvas = canvas;
   }
-  const tex = new THREE.CanvasTexture(canvas);
+  const tex = new THREE.CanvasTexture(cachedSolarCanvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   return tex;
 }
 
+let cachedPlanetCanvas: HTMLCanvasElement | null = null;
 export function createPlanetTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#0ea5e9');
-  grad.addColorStop(0.3, '#0284c7');
-  grad.addColorStop(0.5, '#0369a1');
-  grad.addColorStop(0.75, '#0ea5e9');
-  grad.addColorStop(1, '#bae6fd');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
+  if (!cachedPlanetCanvas) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#0ea5e9');
+    grad.addColorStop(0.3, '#0284c7');
+    grad.addColorStop(0.5, '#0369a1');
+    grad.addColorStop(0.75, '#0ea5e9');
+    grad.addColorStop(1, '#bae6fd');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
 
-  // Subtle continental bands and cloud streaks
-  let s = 9187;
-  const rand = () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-  for (let i = 0; i < 220; i++) {
-    const x = rand() * 512;
-    const y = 24 + rand() * 208;
-    const rx = 10 + rand() * 34;
-    const ry = 4 + rand() * 11;
-    ctx.fillStyle = rand() > 0.42 ? 'rgba(224, 242, 254, 0.16)' : 'rgba(15, 23, 42, 0.16)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, rand() * 0.6, 0, Math.PI * 2);
-    ctx.fill();
+    let s = 9187;
+    const rand = () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+    for (let i = 0; i < 220; i++) {
+      const x = rand() * 512;
+      const y = 24 + rand() * 208;
+      const rx = 10 + rand() * 34;
+      const ry = 4 + rand() * 11;
+      ctx.fillStyle = rand() > 0.42 ? 'rgba(224, 242, 254, 0.16)' : 'rgba(15, 23, 42, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, rand() * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    cachedPlanetCanvas = canvas;
   }
-  const tex = new THREE.CanvasTexture(canvas);
+  const tex = new THREE.CanvasTexture(cachedPlanetCanvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   return tex;

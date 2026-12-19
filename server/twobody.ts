@@ -3,11 +3,26 @@ import { G_SI } from './constants.ts';
 export type Vec2 = [number, number];
 export type Vec3 = [number, number, number];
 
+export function hypot2(x: number, y: number): number {
+  const ax = x < 0 ? -x : x;
+  const ay = y < 0 ? -y : y;
+  const m = ax > ay ? ax : ay;
+  if (m === 0) return 0;
+  if (m > 1e-150 && m < 1e150) return Math.sqrt(x * x + y * y);
+  return Math.hypot(x, y);
+}
+
 export function norm2(v: Vec2): number {
-  return Math.hypot(v[0], v[1]);
+  return hypot2(v[0], v[1]);
 }
 
 export function norm3(v: Vec3): number {
+  const ax = v[0] < 0 ? -v[0] : v[0];
+  const ay = v[1] < 0 ? -v[1] : v[1];
+  const az = v[2] < 0 ? -v[2] : v[2];
+  const m = ax > ay ? (ax > az ? ax : az) : (ay > az ? ay : az);
+  if (m === 0) return 0;
+  if (m > 1e-150 && m < 1e150) return Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
   return Math.hypot(v[0], v[1], v[2]);
 }
 
@@ -71,7 +86,7 @@ export function linearMomentum(m1: number, v1: Vec2, m2: number, v2: Vec2): Vec2
 }
 
 export function separation(r1: Vec2, r2: Vec2): number {
-  return Math.hypot(r1[0] - r2[0], r1[1] - r2[1]);
+  return hypot2(r1[0] - r2[0], r1[1] - r2[1]);
 }
 
 export function relativePosition(r1: Vec2, r2: Vec2): Vec2 {
@@ -89,7 +104,7 @@ export function gravitationalForceMagnitude(m1: number, m2: number, r: number, G
   return G * (m1 / r) * (m2 / r);
 }
 
-function accelMagOverDistSq(G: number, mass: number, r: number): number {
+export function accelMagOverDistSq(G: number, mass: number, r: number): number {
   const rInv = 1.0 / r;
   const r2Inv = rInv * rInv;
   if (Number.isFinite(r2Inv) && r2Inv > 0) {
@@ -108,7 +123,7 @@ export function gravitationalAccelerations(
 ): [Vec2, Vec2] {
   const dx = r2[0] - r1[0];
   const dy = r2[1] - r1[1];
-  const r = Math.hypot(dx, dy);
+  const r = hypot2(dx, dy);
   if (!Number.isFinite(r) || r <= 0) throw new Error('Bodies occupy the same position; acceleration is undefined.');
   const ux = dx / r;
   const uy = dy / r;
@@ -142,7 +157,7 @@ export function gravitationalAccelerations3D(
 }
 
 export function relativeAcceleration(m1: number, m2: number, r: Vec2, G = G_SI): Vec2 {
-  const norm = Math.hypot(r[0], r[1]);
+  const norm = hypot2(r[0], r[1]);
   if (!Number.isFinite(norm) || norm <= 0) throw new Error('Relative separation is zero; acceleration is undefined.');
   const ux = r[0] / norm;
   const uy = r[1] / norm;
@@ -195,7 +210,7 @@ export function mechanicalEnergy3D(
 }
 
 export function specificEnergy(m1: number, m2: number, r: Vec2, v: Vec2, G = G_SI): number {
-  const norm = Math.hypot(r[0], r[1]);
+  const norm = hypot2(r[0], r[1]);
   if (!Number.isFinite(norm) || norm <= 0) throw new Error('Relative separation must be positive.');
   const M = m1 + m2;
   const pot = Number.isFinite(M) ? (G * M) / norm : G * (m1 / norm + m2 / norm);

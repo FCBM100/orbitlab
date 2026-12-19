@@ -12,7 +12,9 @@ export const SOLVER_LABELS: Record<SolverId, string> = {
 };
 
 export type Rhs = (t: number, y: number[]) => number[];
+export type RhsInto = (t: number, y: number[], out: number[]) => void;
 export type Accel = (y: number[]) => number[];
+export type AccelInto = (y: number[], out: number[]) => void;
 export type StopFn = (y: number[]) => boolean;
 export type EventResult = { hit: boolean; tEvent?: number; yEvent?: number[] };
 export type EventFn = (tPrev: number, yPrev: number[], tCurr: number, yCurr: number[]) => EventResult;
@@ -40,12 +42,14 @@ export function integrateFixedStep(
   accel?: Accel,
   stop?: StopFn,
   event?: EventFn,
+  fInto?: RhsInto,
+  accelInto?: AccelInto,
 ): { states: number[][]; times: number[]; accepted: number; terminated: boolean } {
   const key = checkSolver(method);
   if (key === 'dop853') {
     throw new SolverError('Use integrateAdaptive for the DOP853 method.');
   }
-  if ((key === 'verlet' || key === 'leapfrog' || key === 'symplectic-euler') && !accel) {
+  if ((key === 'verlet' || key === 'leapfrog' || key === 'symplectic-euler') && !accel && !accelInto) {
     throw new SolverError(`${SOLVER_LABELS[key]} requires a position-based acceleration function.`);
   }
 
@@ -55,79 +59,93 @@ export function integrateFixedStep(
   }
 
   const n = y0.length;
+  const half = n >> 1;
+  const evalRhs: RhsInto =
+    fInto ??
+    ((tt, yy, out) => {
+      const res = f(tt, yy);
+      for (let i = 0; i < n; i++) out[i] = res[i];
+    });
+  const evalAccel: AccelInto | undefined =
+    accelInto ??
+    (accel
+      ? (yy, out) => {
+          const res = accel(yy);
+          for (let i = 0; i < half; i++) out[i] = res[i];
+        }
+      : undefined);
+
   const states: number[][] = [y0.slice()];
   const times: number[] = [t[0]];
   let y = y0.slice();
   let terminated = false;
   let accepted = 0;
 
+  // Reusable scratch buffers to eliminate per-step stage allocations
+  const yTmp = new Array<number>(n);
+  const k1 = new Array<number>(n);
+  const k2 = new Array<number>(n);
+  const k3 = new Array<number>(n);
+  const k4 = new Array<number>(n);
+  const a0Buf = new Array<number>(half);
+  const a1Buf = new Array<number>(half);
+  const vHalfBuf = new Array<number>(half);
+
   for (let step = 0; step < nSteps; step++) {
     const tCurr = t[step];
     const tNext = t[step + 1];
     const h = tNext - tCurr;
     const yPrev = y;
+    const next = new Array<number>(n);
+
     if (key === 'euler') {
-      const k = f(tCurr, y);
-      const next = new Array<number>(n);
-      for (let i = 0; i < n; i++) next[i] = y[i] + h * k[i];
-      y = next;
+      evalRhs(tCurr, y, k1);
+      for (let i = 0; i < n; i++) next[i] = y[i] + h * k1[i];
     } else if (key === 'symplectic-euler') {
       // Semi-implicit Euler: update velocity first, then position using updated velocity
-      const half = n >> 1;
-      const a0 = accel!(y);
-      const next = y.slice();
+      evalAccel!(y, a0Buf);
       for (let i = 0; i < half; i++) {
-        next[half + i] = y[half + i] + h * a0[i];
+        next[half + i] = y[half + i] + h * a0Buf[i];
       }
       for (let i = 0; i < half; i++) {
         next[i] = y[i] + h * next[half + i];
       }
-      y = next;
     } else if (key === 'rk4') {
-      const k1 = f(tCurr, y);
-      const y2 = new Array<number>(n);
-      for (let i = 0; i < n; i++) y2[i] = y[i] + 0.5 * h * k1[i];
-      const k2 = f(tCurr + 0.5 * h, y2);
-      const y3 = new Array<number>(n);
-      for (let i = 0; i < n; i++) y3[i] = y[i] + 0.5 * h * k2[i];
-      const k3 = f(tCurr + 0.5 * h, y3);
-      const y4 = new Array<number>(n);
-      for (let i = 0; i < n; i++) y4[i] = y[i] + h * k3[i];
-      const k4 = f(tCurr + h, y4);
-      const next = new Array<number>(n);
+      const halfH = 0.5 * h;
+      evalRhs(tCurr, y, k1);
+      for (let i = 0; i < n; i++) yTmp[i] = y[i] + halfH * k1[i];
+      evalRhs(tCurr + halfH, yTmp, k2);
+      for (let i = 0; i < n; i++) yTmp[i] = y[i] + halfH * k2[i];
+      evalRhs(tCurr + halfH, yTmp, k3);
+      for (let i = 0; i < n; i++) yTmp[i] = y[i] + h * k3[i];
+      evalRhs(tCurr + h, yTmp, k4);
       const w = h / 6.0;
       for (let i = 0; i < n; i++) next[i] = y[i] + w * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
-      y = next;
     } else if (key === 'leapfrog') {
       // Kick–Drift–Kick (KDK) symplectic leapfrog
-      const half = n >> 1;
-      const a0 = accel!(y);
-      const vHalf = new Array<number>(half);
-      const next = y.slice();
+      evalAccel!(y, a0Buf);
       for (let i = 0; i < half; i++) {
-        vHalf[i] = y[half + i] + 0.5 * h * a0[i];
-        next[i] = y[i] + h * vHalf[i];
+        const vh = y[half + i] + 0.5 * h * a0Buf[i];
+        vHalfBuf[i] = vh;
+        next[i] = y[i] + h * vh;
       }
-      const a1 = accel!(next);
+      evalAccel!(next, a1Buf);
       for (let i = 0; i < half; i++) {
-        next[half + i] = vHalf[i] + 0.5 * h * a1[i];
+        next[half + i] = vHalfBuf[i] + 0.5 * h * a1Buf[i];
       }
-      y = next;
     } else {
       // Velocity Verlet
-      const half = n >> 1;
-      const a0 = accel!(y);
-      const next = y.slice();
+      evalAccel!(y, a0Buf);
       for (let i = 0; i < half; i++) {
-        next[i] = y[i] + h * y[half + i] + 0.5 * h * h * a0[i];
+        next[i] = y[i] + h * y[half + i] + 0.5 * h * h * a0Buf[i];
       }
-      const a1 = accel!(next);
+      evalAccel!(next, a1Buf);
       for (let i = 0; i < half; i++) {
-        next[half + i] = y[half + i] + 0.5 * h * (a0[i] + a1[i]);
+        next[half + i] = y[half + i] + 0.5 * h * (a0Buf[i] + a1Buf[i]);
       }
-      y = next;
     }
 
+    y = next;
     for (let i = 0; i < n; i++) {
       if (!Number.isFinite(y[i])) {
         throw new SolverError(
@@ -170,6 +188,7 @@ export function integrateAdaptive(
   atol = 1e-12,
   stop?: StopFn,
   event?: EventFn,
+  fInto?: RhsInto,
 ): { states: number[][]; times: number[]; accepted: number; terminated: boolean } {
   if (t.length < 2) {
     throw new SolverError('The time grid must contain at least two points.');
@@ -181,15 +200,33 @@ export function integrateAdaptive(
   }
 
   const n = y0.length;
+  const evalRhs: RhsInto =
+    fInto ??
+    ((tt, yy, out) => {
+      const res = f(tt, yy);
+      for (let i = 0; i < n; i++) out[i] = res[i];
+    });
+
   const states: number[][] = [y0.slice()];
   const times: number[] = [tStart];
   let currT = tStart;
   let currY = y0.slice();
+  let yNext = new Array<number>(n);
   let prevSampleT = tStart;
-  let prevSampleY = y0.slice();
-  let k1 = f(currT, currY);
+  let prevSampleY = states[0];
+  let k1 = new Array<number>(n);
+  evalRhs(currT, currY, k1);
   let nextIdx = 1;
   let terminated = false;
+
+  // Pre-allocated stage buffers (zero per-step heap allocations)
+  const yTmp = new Array<number>(n);
+  const k2 = new Array<number>(n);
+  const k3 = new Array<number>(n);
+  const k4 = new Array<number>(n);
+  const k5 = new Array<number>(n);
+  const k6 = new Array<number>(n);
+  let k7 = new Array<number>(n);
 
   // Dormand–Prince 5(4) dense output (Hairer–Nørsett–Wanner Vol. I, eq. 6.13)
   const d1 = -12715105075 / 11282082432;
@@ -217,35 +254,27 @@ export function integrateAdaptive(
     const minH = 1e-15 * Math.max(1, Math.abs(currT));
     if (h <= minH) break;
 
-    const yTmp = new Array<number>(n);
-    let k2: number[] = [];
-    let k3: number[] = [];
-    let k4: number[] = [];
-    let k5: number[] = [];
-    let k6: number[] = [];
-    let k7: number[] = [];
-    const yNext = new Array<number>(n);
     let stageFinite = true;
     let errNormSq = 0;
 
     try {
       for (let i = 0; i < n; i++) yTmp[i] = currY[i] + h * (1 / 5) * k1[i];
-      k2 = f(currT + h * (1 / 5), yTmp);
+      evalRhs(currT + h * (1 / 5), yTmp, k2);
 
       for (let i = 0; i < n; i++) yTmp[i] = currY[i] + h * ((3 / 40) * k1[i] + (9 / 40) * k2[i]);
-      k3 = f(currT + h * (3 / 10), yTmp);
+      evalRhs(currT + h * (3 / 10), yTmp, k3);
 
       for (let i = 0; i < n; i++) {
         yTmp[i] = currY[i] + h * ((44 / 45) * k1[i] - (56 / 15) * k2[i] + (32 / 9) * k3[i]);
       }
-      k4 = f(currT + h * (4 / 5), yTmp);
+      evalRhs(currT + h * (4 / 5), yTmp, k4);
 
       for (let i = 0; i < n; i++) {
         yTmp[i] =
           currY[i] +
           h * ((19372 / 6561) * k1[i] - (25360 / 2187) * k2[i] + (64448 / 6561) * k3[i] - (212 / 729) * k4[i]);
       }
-      k5 = f(currT + h * (8 / 9), yTmp);
+      evalRhs(currT + h * (8 / 9), yTmp, k5);
 
       for (let i = 0; i < n; i++) {
         yTmp[i] =
@@ -257,7 +286,7 @@ export function integrateAdaptive(
               (49 / 176) * k4[i] -
               (5103 / 18656) * k5[i]);
       }
-      k6 = f(currT + h, yTmp);
+      evalRhs(currT + h, yTmp, k6);
 
       for (let i = 0; i < n; i++) {
         yNext[i] =
@@ -269,7 +298,7 @@ export function integrateAdaptive(
               (2187 / 6784) * k5[i] +
               (11 / 84) * k6[i]);
       }
-      k7 = f(currT + h, yNext);
+      evalRhs(currT + h, yNext, k7);
 
       for (let i = 0; i < n; i++) {
         if (!Number.isFinite(yNext[i]) || !Number.isFinite(k7[i])) {
@@ -360,8 +389,13 @@ export function integrateAdaptive(
       }
 
       currT = newT;
+      // Swap buffers for FSAL without per-step allocation
+      const tmpY = currY;
       currY = yNext;
+      yNext = tmpY;
+      const tmpK = k1;
       k1 = k7;
+      k7 = tmpK;
       if (terminated) break;
 
       const factor = errNorm === 0 ? 5.0 : Math.min(5.0, Math.max(0.2, 0.9 * errNorm ** -0.2));
@@ -386,13 +420,21 @@ export function solve(
   y0: number[],
   t: number[],
   method: SolverId,
-  opts: { accel?: Accel; rtol?: number; atol?: number; stop?: StopFn; event?: EventFn } = {},
+  opts: {
+    accel?: Accel;
+    rhsInto?: RhsInto;
+    accelInto?: AccelInto;
+    rtol?: number;
+    atol?: number;
+    stop?: StopFn;
+    event?: EventFn;
+  } = {},
 ): { states: number[][]; times: number[]; accepted: number; terminated: boolean } {
   const key = checkSolver(method);
   if (key === 'dop853') {
-    return integrateAdaptive(f, y0, t, opts.rtol ?? 1e-10, opts.atol ?? 1e-12, opts.stop, opts.event);
+    return integrateAdaptive(f, y0, t, opts.rtol ?? 1e-10, opts.atol ?? 1e-12, opts.stop, opts.event, opts.rhsInto);
   }
-  return integrateFixedStep(f, y0, t, key, opts.accel, opts.stop, opts.event);
+  return integrateFixedStep(f, y0, t, key, opts.accel, opts.stop, opts.event, opts.rhsInto, opts.accelInto);
 }
 
 export function convergenceOrder(errors: number[], steps: number[]): number {

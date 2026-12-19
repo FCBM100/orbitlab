@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Play } from 'lucide-react';
 import { PlotlyChart } from '../components/PlotlyChart';
 import { AlertBox, LoadingState, MetricItem, SectionHeading } from '../components/UiPrimitives';
@@ -52,6 +52,81 @@ export default function Analysis() {
   }, [runAnalysis]);
 
   const refSim = results.find((r) => r.solver === 'rk4') ?? results[0] ?? null;
+
+  const charts = useMemo(() => {
+    const names = results.map((r) => SOLVER_META[r.solver].short);
+    const colors = results.map((r) => SOLVER_META[r.solver].color);
+    return {
+      energyDriftTraces: results.length
+        ? [
+            {
+              type: 'bar' as const,
+              x: names,
+              y: results.map((r) => Math.max(r.energyDrift ?? 1e-16, 1e-16)),
+              marker: { color: colors },
+              name: 'انحراف الطاقة',
+            },
+          ]
+        : [],
+      momentumDriftTraces: results.length
+        ? [
+            {
+              type: 'bar' as const,
+              x: names,
+              y: results.map((r) => Math.max(r.angularMomentumDrift ?? 1e-16, 1e-16)),
+              marker: { color: colors },
+              name: 'انحراف Lz',
+            },
+          ]
+        : [],
+      refEnergyTraces: refSim
+        ? [
+            {
+              x: refSim.series.time,
+              y: refSim.series.energy,
+              name: 'E(t)',
+              type: 'scatter' as const,
+              mode: 'lines' as const,
+              line: { color: '#f5b841', width: 2 },
+            },
+          ]
+        : [],
+      refMomentumTraces: refSim
+        ? [
+            {
+              x: refSim.series.time,
+              y: refSim.series.angularMomentum,
+              name: 'L_z(t)',
+              type: 'scatter' as const,
+              mode: 'lines' as const,
+              line: { color: '#2dd4bf', width: 2 },
+            },
+          ]
+        : [],
+    };
+  }, [results, refSim]);
+
+  const massRatioTraces = useMemo(() => {
+    if (!massRatioExp || massRatioExp.series.length < 2) return [];
+    return [
+      {
+        x: massRatioExp.series[0].x,
+        y: massRatioExp.series[0].y,
+        name: 'μ / M (ذروة 0.25)',
+        type: 'scatter' as const,
+        mode: 'lines' as const,
+        line: { color: '#38bdf8', width: 2.3 },
+      },
+      {
+        x: massRatioExp.series[1].x,
+        y: massRatioExp.series[1].y,
+        name: 'μ / m₂ (تقترب من 1 عند m₁ ≫ m₂)',
+        type: 'scatter' as const,
+        mode: 'lines' as const,
+        line: { color: '#a78bfa', width: 2.2, dash: 'dash' },
+      },
+    ];
+  }, [massRatioExp]);
 
   const handleExportCsv = () => {
     if (!results.length) return;
@@ -214,15 +289,7 @@ export default function Analysis() {
               yTitle="Relative Energy Drift"
               yLog
               exportName={`orbitlab_integrator_energy_${presetId}`}
-              traces={[
-                {
-                  type: 'bar',
-                  x: results.map((r) => SOLVER_META[r.solver].short),
-                  y: results.map((r) => Math.max(r.energyDrift ?? 1e-16, 1e-16)),
-                  marker: { color: results.map((r) => SOLVER_META[r.solver].color) },
-                  name: 'انحراف الطاقة',
-                },
-              ]}
+              traces={charts.energyDriftTraces}
             />
             <PlotlyChart
               title="أداء المكاملات: انحراف الزخم الزاوي"
@@ -230,15 +297,7 @@ export default function Analysis() {
               yTitle="Relative L_z Drift"
               yLog
               exportName={`orbitlab_integrator_momentum_${presetId}`}
-              traces={[
-                {
-                  type: 'bar',
-                  x: results.map((r) => SOLVER_META[r.solver].short),
-                  y: results.map((r) => Math.max(r.angularMomentumDrift ?? 1e-16, 1e-16)),
-                  marker: { color: results.map((r) => SOLVER_META[r.solver].color) },
-                  name: 'انحراف Lz',
-                },
-              ]}
+              traces={charts.momentumDriftTraces}
             />
             <PlotlyChart
               title="الطاقة مقابل الزمن (مرجع RK4)"
@@ -246,16 +305,7 @@ export default function Analysis() {
               xTitle="Time t (s)"
               yTitle="Energy E (J)"
               exportName={`orbitlab_analysis_energy_time_${presetId}`}
-              traces={[
-                {
-                  x: refSim.series.time,
-                  y: refSim.series.energy,
-                  name: 'E(t)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#f5b841', width: 2 },
-                },
-              ]}
+              traces={charts.refEnergyTraces}
             />
             <PlotlyChart
               title="الزخم الزاوي مقابل الزمن (مرجع RK4)"
@@ -263,20 +313,11 @@ export default function Analysis() {
               xTitle="Time t (s)"
               yTitle="L_z (kg·m²/s)"
               exportName={`orbitlab_analysis_momentum_time_${presetId}`}
-              traces={[
-                {
-                  x: refSim.series.time,
-                  y: refSim.series.angularMomentum,
-                  name: 'L_z(t)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#2dd4bf', width: 2 },
-                },
-              ]}
+              traces={charts.refMomentumTraces}
             />
           </section>
 
-          {massRatioExp && massRatioExp.series.length >= 2 && (
+          {massRatioTraces.length >= 2 && (
             <PlotlyChart
               title="تحليل نسبة الكتل: الكتلة المختزلة مقابل m₂ / m₁"
               subtitle="مسح مباشر من التجربة الأولى يؤكد بلوغ μ/M قيمتها العظمى 0.25 عند تساوي الكتلتين"
@@ -284,24 +325,7 @@ export default function Analysis() {
               yTitle="Normalized Ratio"
               xLog
               exportName="orbitlab_analysis_mass_ratio"
-              traces={[
-                {
-                  x: massRatioExp.series[0].x,
-                  y: massRatioExp.series[0].y,
-                  name: 'μ / M (ذروة 0.25)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#38bdf8', width: 2.3 },
-                },
-                {
-                  x: massRatioExp.series[1].x,
-                  y: massRatioExp.series[1].y,
-                  name: 'μ / m₂ (تقترب من 1 عند m₁ ≫ m₂)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#a78bfa', width: 2.2, dash: 'dash' },
-                },
-              ]}
+              traces={massRatioTraces}
             />
           )}
 

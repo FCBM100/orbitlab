@@ -1,7 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
-import Plotly from 'plotly.js-dist-min';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
 import { cn } from '../lib/utils';
+
+interface PlotlyApi {
+  react: (
+    root: HTMLElement,
+    data: Record<string, unknown>[],
+    layout?: Record<string, unknown>,
+    config?: Record<string, unknown>,
+  ) => Promise<unknown>;
+  purge: (root: HTMLElement) => void;
+  downloadImage: (
+    root: HTMLElement,
+    opts: { format: string; width: number; height: number; filename: string },
+  ) => Promise<string>;
+  Plots: {
+    resize: (root: HTMLElement) => void;
+  };
+}
+
+let plotlyLoader: Promise<PlotlyApi> | null = null;
+
+function loadPlotly(): Promise<PlotlyApi> {
+  if (!plotlyLoader) {
+    plotlyLoader = import('plotly.js-dist-min').then(
+      (mod) => ((mod as { default?: unknown }).default ?? mod) as unknown as PlotlyApi,
+    );
+  }
+  return plotlyLoader;
+}
 
 export interface PlotlyTrace {
   x?: Array<number | string>;
@@ -35,7 +62,7 @@ interface PlotlyChartProps {
   annotations?: Array<Record<string, unknown>>;
 }
 
-export function PlotlyChart({
+export const PlotlyChart = memo(function PlotlyChart({
   title,
   subtitle,
   traces,
@@ -52,11 +79,16 @@ export function PlotlyChart({
   annotations,
 }: PlotlyChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const plotlyRef = useRef<PlotlyApi | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    let cancelled = false;
+    let resizeRaf = 0;
+    let observer: ResizeObserver | null = null;
 
     const layout: Record<string, unknown> = {
       paper_bgcolor: 'rgba(0,0,0,0)',
@@ -119,28 +151,40 @@ export function PlotlyChart({
       displayModeBar: 'hover',
     };
 
-    Plotly.react(el, traces as unknown as Record<string, unknown>[], layout, config);
+    loadPlotly()
+      .then((Plotly) => {
+        if (cancelled || !containerRef.current) return;
+        plotlyRef.current = Plotly;
+        Plotly.react(el, traces as unknown as Record<string, unknown>[], layout, config);
+        setReady(true);
 
-    const observer = new ResizeObserver(() => {
-      try {
-        Plotly.Plots.resize(el);
-      } catch {
-        // Ignore transient resize teardown
-      }
-    });
-    observer.observe(el);
+        observer = new ResizeObserver(() => {
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(() => {
+            try {
+              Plotly.Plots.resize(el);
+            } catch {
+              // Ignore transient resize teardown
+            }
+          });
+        });
+        observer.observe(el);
+      })
+      .catch(() => {});
 
     return () => {
-      observer.disconnect();
+      cancelled = true;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      observer?.disconnect();
     };
   }, [traces, xTitle, yTitle, xLog, yLog, equalAspect, showLegend, barMode, annotations]);
 
   useEffect(() => {
     const el = containerRef.current;
     return () => {
-      if (el) {
+      if (el && plotlyRef.current) {
         try {
-          Plotly.purge(el);
+          plotlyRef.current.purge(el);
         } catch {
           // Ignore teardown errors
         }
@@ -149,10 +193,10 @@ export function PlotlyChart({
   }, []);
 
   const handleDownload = async () => {
-    if (!containerRef.current || downloading) return;
+    if (!containerRef.current || !plotlyRef.current || downloading) return;
     setDownloading(true);
     try {
-      await Plotly.downloadImage(containerRef.current, {
+      await plotlyRef.current.downloadImage(containerRef.current, {
         format: 'png',
         width: 1280,
         height: 680,
@@ -182,7 +226,7 @@ export function PlotlyChart({
           <button
             type="button"
             onClick={handleDownload}
-            disabled={downloading}
+            disabled={downloading || !ready}
             title="تنزيل الرسم بصيغة PNG"
             className="no-print inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:text-sky-300 border border-white/[0.1] hover:border-sky-400/45 bg-white/[0.02] transition-colors cursor-pointer disabled:opacity-50"
           >
@@ -191,9 +235,21 @@ export function PlotlyChart({
           </button>
         </div>
       )}
-      <div className="px-2 pb-2 pt-1.5" dir="ltr">
-        <div ref={containerRef} style={{ height }} className="w-full" />
+      <div className="px-2 pb-2 pt-1.5 relative" dir="ltr">
+        {!ready && (
+          <div
+            style={{ height }}
+            className="w-full flex items-center justify-center text-xs text-slate-500 animate-pulse"
+          >
+            جارٍ تهيئة المخطط...
+          </div>
+        )}
+        <div
+          ref={containerRef}
+          style={{ height }}
+          className={cn('w-full', !ready && 'absolute inset-0 opacity-0 pointer-events-none')}
+        />
       </div>
     </div>
   );
-}
+});

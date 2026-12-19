@@ -4,10 +4,12 @@ import { type OrbitalElements, orbitalElements } from './orbital.ts';
 import type { Preset, SolverId } from './presets.ts';
 import {
   type Vec2,
+  accelMagOverDistSq,
   angularMomentum,
   centerOfMass,
   gravitationalAccelerations,
   gravitationalForceMagnitude,
+  hypot2,
   kineticEnergy,
   linearMomentum,
   mechanicalEnergy,
@@ -475,15 +477,57 @@ export function simulateTwoBody(config: SimulationConfig): TwoBodyResult {
     config.v2[1],
   ];
 
+  const m1 = config.m1;
+  const m2 = config.m2;
+  const G = config.G;
+
+  const rhsInto = (_t: number, y: number[], out: number[]): void => {
+    const dx = y[2] - y[0];
+    const dy = y[3] - y[1];
+    const r = hypot2(dx, dy);
+    if (!Number.isFinite(r) || r <= 0) {
+      throw new Error('Bodies occupy the same position; acceleration is undefined.');
+    }
+    const ux = dx / r;
+    const uy = dy / r;
+    const mag1 = accelMagOverDistSq(G, m2, r);
+    const mag2 = accelMagOverDistSq(G, m1, r);
+    out[0] = y[4];
+    out[1] = y[5];
+    out[2] = y[6];
+    out[3] = y[7];
+    out[4] = mag1 * ux;
+    out[5] = mag1 * uy;
+    out[6] = -mag2 * ux;
+    out[7] = -mag2 * uy;
+  };
+
+  const accelInto = (y: number[], out: number[]): void => {
+    const dx = y[2] - y[0];
+    const dy = y[3] - y[1];
+    const r = hypot2(dx, dy);
+    if (!Number.isFinite(r) || r <= 0) {
+      throw new Error('Bodies occupy the same position; acceleration is undefined.');
+    }
+    const ux = dx / r;
+    const uy = dy / r;
+    const mag1 = accelMagOverDistSq(G, m2, r);
+    const mag2 = accelMagOverDistSq(G, m1, r);
+    out[0] = mag1 * ux;
+    out[1] = mag1 * uy;
+    out[2] = -mag2 * ux;
+    out[3] = -mag2 * uy;
+  };
+
   const rhs = (_t: number, y: number[]): number[] => {
     const r1: Vec2 = [y[0], y[1]];
     const r2: Vec2 = [y[2], y[3]];
-    const [a1, a2] = gravitationalAccelerations(config.m1, config.m2, r1, r2, config.G);
+    const [a1, a2] = gravitationalAccelerations(m1, m2, r1, r2, G);
     return [y[4], y[5], y[6], y[7], a1[0], a1[1], a2[0], a2[1]];
   };
 
   const accel = (y: number[]): number[] => {
-    const [a1, a2] = gravitationalAccelerations(config.m1, config.m2, [y[0], y[1]], [y[2], y[3]], config.G);
+    const [a1, a2] = gravitationalAccelerations(m1, m2, [y[0], y[1]], [y[2], y[3]], G);
     return [a1[0], a1[1], a2[0], a2[1]];
   };
 
@@ -497,6 +541,8 @@ export function simulateTwoBody(config: SimulationConfig): TwoBodyResult {
   try {
     solved = solve(rhs, y0, grid, config.solver, {
       accel,
+      rhsInto,
+      accelInto,
       rtol: config.rtol,
       atol: config.atol,
       event,
@@ -530,48 +576,72 @@ export function simulateTwoBody(config: SimulationConfig): TwoBodyResult {
   const momentum: number[] = new Array(n);
   const linMomentum: Vec2[] = new Array(n);
   let minSeparation = Infinity;
+  const gm1m2 = G * m1 * m2;
+  const directPotSafe = Number.isFinite(gm1m2);
+  const checkZeroCross = config.collisionRadius <= 0;
 
   for (let i = 0; i < n; i++) {
     const s = states[i];
-    if (!s.every(Number.isFinite)) {
+    const x1 = s[0];
+    const y1 = s[1];
+    const x2 = s[2];
+    const y2 = s[3];
+    const vx1 = s[4];
+    const vy1 = s[5];
+    const vx2 = s[6];
+    const vy2 = s[7];
+    if (
+      !Number.isFinite(x1) || !Number.isFinite(y1) ||
+      !Number.isFinite(x2) || !Number.isFinite(y2) ||
+      !Number.isFinite(vx1) || !Number.isFinite(vy1) ||
+      !Number.isFinite(vx2) || !Number.isFinite(vy2)
+    ) {
       throw new SimulationError(
         'Numerical divergence detected during integration. Reduce the time step or adjust initial conditions.',
       );
     }
-    r1[i] = [s[0], s[1]];
-    r2[i] = [s[2], s[3]];
-    v1[i] = [s[4], s[5]];
-    v2[i] = [s[6], s[7]];
-    const currSep = separation(r1[i], r2[i]);
+    r1[i] = [x1, y1];
+    r2[i] = [x2, y2];
+    v1[i] = [vx1, vy1];
+    v2[i] = [vx2, vy2];
+    const cdx = x2 - x1;
+    const cdy = y2 - y1;
+    const currSep = hypot2(cdx, cdy);
     if (currSep < minSeparation) minSeparation = currSep;
-    kineticArr[i] = kineticEnergy(config.m1, v1[i], config.m2, v2[i]);
-    potentialArr[i] = potentialEnergy(config.m1, config.m2, r1[i], r2[i], config.G);
-    energy[i] = mechanicalEnergy(config.m1, config.m2, r1[i], v1[i], r2[i], v2[i], config.G);
-    momentum[i] = angularMomentum(config.m1, r1[i], v1[i], config.m2, r2[i], v2[i]);
-    linMomentum[i] = linearMomentum(config.m1, v1[i], config.m2, v2[i]);
-    if (i > 0 && config.collisionRadius <= 0) {
+    const ke = 0.5 * m1 * (vx1 * vx1 + vy1 * vy1) + 0.5 * m2 * (vx2 * vx2 + vy2 * vy2);
+    const pe =
+      currSep <= 0
+        ? -Infinity
+        : directPotSafe
+          ? -gm1m2 / currSep
+          : -G * (m1 / currSep) * m2;
+    const en = ke + pe;
+    const lz = m1 * (x1 * vy1 - y1 * vx1) + m2 * (x2 * vy2 - y2 * vx2);
+    kineticArr[i] = ke;
+    potentialArr[i] = pe;
+    energy[i] = en;
+    momentum[i] = lz;
+    linMomentum[i] = [m1 * vx1 + m2 * vx2, m1 * vy1 + m2 * vy2];
+    if (i > 0 && checkZeroCross) {
       const pdx = r2[i - 1][0] - r1[i - 1][0];
       const pdy = r2[i - 1][1] - r1[i - 1][1];
-      const cdx = r2[i][0] - r1[i][0];
-      const cdy = r2[i][1] - r1[i][1];
-      const pr = Math.hypot(pdx, pdy);
-      const cr = Math.hypot(cdx, cdy);
+      const pr = hypot2(pdx, pdy);
       const dot = pdx * cdx + pdy * cdy;
       const cross = Math.abs(pdx * cdy - pdy * cdx);
-      if (pr > 0 && cr > 0 && dot <= 0 && cross <= 1e-10 * pr * cr) {
+      if (pr > 0 && currSep > 0 && dot <= 0 && cross <= 1e-10 * pr * currSep) {
         throw new SimulationError(
           'The two bodies collided or passed through zero separation during integration. Add tangential velocity, set a collision radius, or reduce the time step.',
         );
       }
     }
-    if (!Number.isFinite(energy[i]) || !Number.isFinite(momentum[i])) {
+    if (!Number.isFinite(en) || !Number.isFinite(lz)) {
       throw new SimulationError(
         'The two bodies collided or reached zero separation during integration. Add tangential velocity, reduce the time step, or use a shorter total time.',
       );
     }
   }
 
-  const finalSep = separation(r1[n - 1], r2[n - 1]);
+  const finalSep = hypot2(r1[n - 1][0] - r2[n - 1][0], r1[n - 1][1] - r2[n - 1][1]);
   const collision: CollisionInfo = {
     occurred: terminated,
     radius: config.collisionRadius,
@@ -614,13 +684,49 @@ export function simulateReducedMass(config: SimulationConfig): ReducedMassResult
   const y0 = [r0[0], r0[1], v0[0], v0[1]];
   const mu = reducedMass(config.m1, config.m2);
 
+  const m1 = config.m1;
+  const m2 = config.m2;
+  const G = config.G;
+  const M = m1 + m2;
+  const finiteM = Number.isFinite(M);
+
+  const rhsInto = (_t: number, y: number[], out: number[]): void => {
+    const rx = y[0];
+    const ry = y[1];
+    const norm = hypot2(rx, ry);
+    if (!Number.isFinite(norm) || norm <= 0) {
+      throw new Error('Relative separation is zero; acceleration is undefined.');
+    }
+    const ux = rx / norm;
+    const uy = ry / norm;
+    const mag = -(finiteM ? accelMagOverDistSq(G, M, norm) : accelMagOverDistSq(G, m1, norm) + accelMagOverDistSq(G, m2, norm));
+    out[0] = y[2];
+    out[1] = y[3];
+    out[2] = mag * ux;
+    out[3] = mag * uy;
+  };
+
+  const accelInto = (y: number[], out: number[]): void => {
+    const rx = y[0];
+    const ry = y[1];
+    const norm = hypot2(rx, ry);
+    if (!Number.isFinite(norm) || norm <= 0) {
+      throw new Error('Relative separation is zero; acceleration is undefined.');
+    }
+    const ux = rx / norm;
+    const uy = ry / norm;
+    const mag = -(finiteM ? accelMagOverDistSq(G, M, norm) : accelMagOverDistSq(G, m1, norm) + accelMagOverDistSq(G, m2, norm));
+    out[0] = mag * ux;
+    out[1] = mag * uy;
+  };
+
   const rhs = (_t: number, y: number[]): number[] => {
-    const a = relativeAcceleration(config.m1, config.m2, [y[0], y[1]], config.G);
+    const a = relativeAcceleration(m1, m2, [y[0], y[1]], G);
     return [y[2], y[3], a[0], a[1]];
   };
 
   const accel = (y: number[]): number[] => {
-    const a = relativeAcceleration(config.m1, config.m2, [y[0], y[1]], config.G);
+    const a = relativeAcceleration(m1, m2, [y[0], y[1]], G);
     return [a[0], a[1]];
   };
 
@@ -634,6 +740,8 @@ export function simulateReducedMass(config: SimulationConfig): ReducedMassResult
   try {
     solved = solve(rhs, y0, grid, config.solver, {
       accel,
+      rhsInto,
+      accelInto,
       rtol: config.rtol,
       atol: config.atol,
       event,
@@ -662,43 +770,55 @@ export function simulateReducedMass(config: SimulationConfig): ReducedMassResult
   const energy: number[] = new Array(n);
   const momentum: number[] = new Array(n);
   let minSeparation = Infinity;
+  const gm1m2 = G * m1 * m2;
+  const directPotSafe = Number.isFinite(gm1m2);
+  const checkZeroCross = config.collisionRadius <= 0;
 
   for (let i = 0; i < n; i++) {
     const s = states[i];
-    if (!s.every(Number.isFinite)) {
+    const cx = s[0];
+    const cy = s[1];
+    const vx = s[2];
+    const vy = s[3];
+    if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(vx) || !Number.isFinite(vy)) {
       throw new SimulationError(
         'Numerical divergence detected in the reduced-mass model. Reduce the time step or adjust initial conditions.',
       );
     }
-    r[i] = [s[0], s[1]];
-    v[i] = [s[2], s[3]];
-    const rNorm = Math.hypot(s[0], s[1]);
+    r[i] = [cx, cy];
+    v[i] = [vx, vy];
+    const rNorm = hypot2(cx, cy);
     if (rNorm < minSeparation) minSeparation = rNorm;
-    energy[i] = 0.5 * mu * (s[2] * s[2] + s[3] * s[3]) - (rNorm > 0 ? (config.G * config.m1 * config.m2) / rNorm : Infinity);
-    momentum[i] = relativeAngularMomentum(mu, r[i], v[i]);
-    if (i > 0 && config.collisionRadius <= 0) {
+    const pe =
+      rNorm <= 0
+        ? -Infinity
+        : directPotSafe
+          ? -gm1m2 / rNorm
+          : -G * (m1 / rNorm) * m2;
+    const en = 0.5 * mu * (vx * vx + vy * vy) + pe;
+    const lz = mu * (cx * vy - cy * vx);
+    energy[i] = en;
+    momentum[i] = lz;
+    if (i > 0 && checkZeroCross) {
       const px = r[i - 1][0];
       const py = r[i - 1][1];
-      const cx = r[i][0];
-      const cy = r[i][1];
-      const pr = Math.hypot(px, py);
-      const cr = Math.hypot(cx, cy);
+      const pr = hypot2(px, py);
       const dot = px * cx + py * cy;
       const cross = Math.abs(px * cy - py * cx);
-      if (pr > 0 && cr > 0 && dot <= 0 && cross <= 1e-10 * pr * cr) {
+      if (pr > 0 && rNorm > 0 && dot <= 0 && cross <= 1e-10 * pr * rNorm) {
         throw new SimulationError(
           'The relative separation passed through zero during integration. Add tangential velocity, set a collision radius, or reduce the time step.',
         );
       }
     }
-    if (!Number.isFinite(energy[i]) || !Number.isFinite(momentum[i])) {
+    if (!Number.isFinite(en) || !Number.isFinite(lz)) {
       throw new SimulationError(
         'The relative separation reached zero during integration. Add tangential velocity, reduce the time step, or use a shorter total time.',
       );
     }
   }
 
-  const finalSep = Math.hypot(r[n - 1][0], r[n - 1][1]);
+  const finalSep = hypot2(r[n - 1][0], r[n - 1][1]);
   const collision: CollisionInfo = {
     occurred: terminated,
     radius: config.collisionRadius,
@@ -871,40 +991,96 @@ export function compareModels(config: SimulationConfig) {
   const reduced = simulateReducedMass(config);
   const runtimeMs = performance.now() - start;
 
-  const tMax = Math.min(twoBody.time[twoBody.time.length - 1], reduced.time[reduced.time.length - 1]);
-  const n = Math.min(twoBody.time.length, reduced.time.length);
-  const common = Array.from({ length: n }, (_, i) => (n > 1 ? (tMax * i) / (n - 1) : 0));
+  const tbTime = twoBody.time;
+  const tbR1 = twoBody.r1;
+  const tbR2 = twoBody.r2;
+  const tbV1 = twoBody.v1;
+  const tbV2 = twoBody.v2;
+  const redTime = reduced.time;
+  const redR = reduced.r;
+  const redV = reduced.v;
 
-  const tbRel = twoBody.r1.map((p, i) => relativePosition(p, twoBody.r2[i]));
-  const tbRelV = twoBody.v1.map((p, i) => relativeVelocity(p, twoBody.v2[i]));
+  const tMax = Math.min(tbTime[tbTime.length - 1], redTime[redTime.length - 1]);
+  const n = Math.min(tbTime.length, redTime.length);
+  const idx = sampleIndices(n, config.sampleLimit);
+  const sampleCount = idx.length;
 
-  const original = interpolateVec2(twoBody.time, tbRel, common);
-  const originalV = interpolateVec2(twoBody.time, tbRelV, common);
-  const reducedR = interpolateVec2(reduced.time, reduced.r, common);
-  const reducedV = interpolateVec2(reduced.time, reduced.v, common);
+  const sampledTime = new Array<number>(sampleCount);
+  const sampledOrig = new Array<Vec2>(sampleCount);
+  const sampledRed = new Array<Vec2>(sampleCount);
+  const sampledPosDiff = new Array<number>(sampleCount);
+  const sampledVelDiff = new Array<number>(sampleCount);
 
-  const posDiff = new Array<number>(n);
-  const velDiff = new Array<number>(n);
+  let jTb = 0;
+  let jRed = 0;
+  const tbLimit = tbTime.length - 2;
+  const redLimit = redTime.length - 2;
+  let sampleCursor = 0;
+  let nextSampleIdx = sampleCount > 0 ? idx[0] : -1;
+
   let maxPos = 0;
   let sumPos = 0;
   let maxVel = 0;
   let sumVel = 0;
+  let lastDp = 0;
+  let lastDv = 0;
   let maxOrigNorm = 1e-300;
+  const denomN = n > 1 ? n - 1 : 1;
 
   for (let i = 0; i < n; i++) {
-    const dp = Math.hypot(original[i][0] - reducedR[i][0], original[i][1] - reducedR[i][1]);
-    const dv = Math.hypot(originalV[i][0] - reducedV[i][0], originalV[i][1] - reducedV[i][1]);
-    posDiff[i] = dp;
-    velDiff[i] = dv;
+    const t = n > 1 ? (tMax * i) / denomN : 0;
+
+    while (jTb < tbLimit && tbTime[jTb + 1] < t) jTb++;
+    const tbT0 = tbTime[jTb];
+    const tbT1 = tbTime[jTb + 1];
+    const aTb = tbT1 > tbT0 ? Math.min(1, Math.max(0, (t - tbT0) / (tbT1 - tbT0))) : 0;
+
+    const tbRx0 = tbR1[jTb][0] - tbR2[jTb][0];
+    const tbRy0 = tbR1[jTb][1] - tbR2[jTb][1];
+    const tbRx1 = tbR1[jTb + 1][0] - tbR2[jTb + 1][0];
+    const tbRy1 = tbR1[jTb + 1][1] - tbR2[jTb + 1][1];
+    const origX = tbRx0 + aTb * (tbRx1 - tbRx0);
+    const origY = tbRy0 + aTb * (tbRy1 - tbRy0);
+
+    const tbVx0 = tbV1[jTb][0] - tbV2[jTb][0];
+    const tbVy0 = tbV1[jTb][1] - tbV2[jTb][1];
+    const tbVx1 = tbV1[jTb + 1][0] - tbV2[jTb + 1][0];
+    const tbVy1 = tbV1[jTb + 1][1] - tbV2[jTb + 1][1];
+    const origVx = tbVx0 + aTb * (tbVx1 - tbVx0);
+    const origVy = tbVy0 + aTb * (tbVy1 - tbVy0);
+
+    while (jRed < redLimit && redTime[jRed + 1] < t) jRed++;
+    const redT0 = redTime[jRed];
+    const redT1 = redTime[jRed + 1];
+    const aRed = redT1 > redT0 ? Math.min(1, Math.max(0, (t - redT0) / (redT1 - redT0))) : 0;
+
+    const redX = redR[jRed][0] + aRed * (redR[jRed + 1][0] - redR[jRed][0]);
+    const redY = redR[jRed][1] + aRed * (redR[jRed + 1][1] - redR[jRed][1]);
+    const redVx = redV[jRed][0] + aRed * (redV[jRed + 1][0] - redV[jRed][0]);
+    const redVy = redV[jRed][1] + aRed * (redV[jRed + 1][1] - redV[jRed][1]);
+
+    const dp = hypot2(origX - redX, origY - redY);
+    const dv = hypot2(origVx - redVx, origVy - redVy);
+    lastDp = dp;
+    lastDv = dv;
     if (dp > maxPos) maxPos = dp;
     sumPos += dp;
     if (dv > maxVel) maxVel = dv;
     sumVel += dv;
-    const origNorm = norm2(original[i]);
+    const origNorm = hypot2(origX, origY);
     if (origNorm > maxOrigNorm) maxOrigNorm = origNorm;
+
+    if (i === nextSampleIdx) {
+      sampledTime[sampleCursor] = roundNum(t);
+      sampledOrig[sampleCursor] = [roundNum(origX), roundNum(origY)];
+      sampledRed[sampleCursor] = [roundNum(redX), roundNum(redY)];
+      sampledPosDiff[sampleCursor] = roundNum(dp);
+      sampledVelDiff[sampleCursor] = roundNum(dv);
+      sampleCursor++;
+      nextSampleIdx = sampleCursor < sampleCount ? idx[sampleCursor] : -1;
+    }
   }
 
-  const idx = sampleIndices(n, config.sampleLimit);
   return {
     config: {
       m1: config.m1,
@@ -924,23 +1100,23 @@ export function compareModels(config: SimulationConfig) {
     statistics: {
       maxPositionDifference: maxPos,
       meanPositionDifference: sumPos / n,
-      finalPositionDifference: posDiff[n - 1],
+      finalPositionDifference: lastDp,
       maxVelocityDifference: maxVel,
       meanVelocityDifference: sumVel / n,
-      finalVelocityDifference: velDiff[n - 1],
+      finalVelocityDifference: lastDv,
       relativePositionDifference: maxPos / maxOrigNorm,
-      samples: idx.length,
+      samples: sampleCount,
     },
     runtimeMs,
     reducedMass: reducedMass(config.m1, config.m2),
     totalMass: config.m1 + config.m2,
     elements: twoBody.elementsInitial,
     series: {
-      time: roundList1D(idx.map((i) => common[i])),
-      originalRelative: roundList2D(idx.map((i) => original[i])),
-      reducedRelative: roundList2D(idx.map((i) => reducedR[i])),
-      positionDifference: roundList1D(idx.map((i) => posDiff[i])),
-      velocityDifference: roundList1D(idx.map((i) => velDiff[i])),
+      time: sampledTime,
+      originalRelative: sampledOrig,
+      reducedRelative: sampledRed,
+      positionDifference: sampledPosDiff,
+      velocityDifference: sampledVelDiff,
     },
     twoBody: {
       energyDrift: computeDrift(twoBody.energy),

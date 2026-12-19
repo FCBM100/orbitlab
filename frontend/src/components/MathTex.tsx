@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import katex from 'katex';
 import { cn } from '../lib/utils';
 
@@ -9,7 +9,7 @@ interface MathTexProps {
   className?: string;
 }
 
-export function MathTex({ tex, block = false, number, className }: MathTexProps) {
+export const MathTex = memo(function MathTex({ tex, block = false, number, className }: MathTexProps) {
   const html = useMemo(() => {
     try {
       return katex.renderToString(tex, {
@@ -46,4 +46,4 @@ export function MathTex({ tex, block = false, number, className }: MathTexProps)
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
-}
+});

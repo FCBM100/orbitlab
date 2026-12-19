@@ -210,19 +210,28 @@ export default function SimulationLab() {
     if (!playing || !sim || !sim.series.time || sim.series.time.length < 2) return;
     let raf = 0;
     let last = performance.now();
+    let lastCommit = last;
+    let accDt = 0;
+    const minIntervalMs = viewMode === '2d' ? 50 : 16;
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      setProgress((prev) => {
-        const base = Number.isFinite(prev) ? prev : 0;
-        const next = base + dt * 0.08 * speed;
-        return next >= 1 ? 0 : next;
-      });
+      accDt += dt;
+      if (now - lastCommit >= minIntervalMs) {
+        const stepDt = accDt;
+        accDt = 0;
+        lastCommit = now;
+        setProgress((prev) => {
+          const base = Number.isFinite(prev) ? prev : 0;
+          const next = base + stepDt * 0.08 * speed;
+          return next >= 1 ? 0 : next;
+        });
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, speed, sim]);
+  }, [playing, speed, sim, viewMode]);
 
   const buildPayloadFromForm = (): SimulationRequestPayload | null => {
     const positiveFields: Array<[keyof typeof form, string]> = [
@@ -575,6 +584,146 @@ export default function SimulationLab() {
       ? PRESET_AR[selectedPresetId]?.description ??
         presets.find((p) => p.id === selectedPresetId)?.description
       : null;
+
+  const staticCharts = useMemo(() => {
+    if (!sim) return null;
+    const s = sim.series;
+    const r1Valid = s.r1.filter(isVec2);
+    const r2Valid = s.r2.filter(isVec2);
+    const comValid = s.com.filter(isVec2);
+    const relValid = s.relative.filter(isVec2);
+    const r1x = r1Valid.map((p) => p[0]);
+    const r1y = r1Valid.map((p) => p[1]);
+    const r2x = r2Valid.map((p) => p[0]);
+    const r2y = r2Valid.map((p) => p[1]);
+
+    return {
+      r1x,
+      r1y,
+      r2x,
+      r2y,
+      orbitalTraces: [
+        {
+          x: r1x,
+          y: r1y,
+          name: 'الجسم ١ (r₁)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.body1, width: 2 },
+        },
+        {
+          x: r2x,
+          y: r2y,
+          name: 'الجسم ٢ (r₂)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.body2, width: 2 },
+        },
+        {
+          x: comValid.map((p) => p[0]),
+          y: comValid.map((p) => p[1]),
+          name: 'مركز الكتلة (R)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.com, width: 1.5, dash: 'dot' },
+        },
+      ],
+      relativeTraces: [
+        {
+          x: relValid.map((p) => p[0]),
+          y: relValid.map((p) => p[1]),
+          name: 'r(t) = r₁ − r₂',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.reduced, width: 2.2 },
+        },
+        {
+          x: [0],
+          y: [0],
+          name: 'الأصل (m₂)',
+          type: 'scatter',
+          mode: 'markers',
+          marker: { color: PHYSICS_COLORS.body2, size: 9 },
+        },
+      ],
+      energyTraces: [
+        {
+          x: s.time,
+          y: s.energy,
+          name: 'E (الكلية)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.energy, width: 2.3 },
+        },
+        ...(s.kineticEnergy
+          ? [
+              {
+                x: s.time,
+                y: s.kineticEnergy,
+                name: 'K (الحركية)',
+                type: 'scatter' as const,
+                mode: 'lines' as const,
+                line: { color: '#38bdf8', width: 1.5, dash: 'dot' as const },
+              },
+            ]
+          : []),
+        ...(s.potentialEnergy
+          ? [
+              {
+                x: s.time,
+                y: s.potentialEnergy,
+                name: 'U (الكامنة)',
+                type: 'scatter' as const,
+                mode: 'lines' as const,
+                line: { color: '#fb7185', width: 1.5, dash: 'dot' as const },
+              },
+            ]
+          : []),
+      ],
+      angularMomentumTraces: [
+        {
+          x: s.time,
+          y: s.angularMomentum,
+          name: 'L_z(t)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: PHYSICS_COLORS.momentum, width: 2 },
+        },
+      ],
+      linearMomentumTraces: s.linearMomentumMagnitude
+        ? [
+            {
+              x: s.time,
+              y: s.linearMomentumMagnitude,
+              name: '|P(t)|',
+              type: 'scatter',
+              mode: 'lines',
+              line: { color: '#a78bfa', width: 2 },
+            },
+          ]
+        : null,
+      separationTraces: [
+        {
+          x: s.time,
+          y: s.separation,
+          name: 'r(t) (m)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: '#38bdf8', width: 2 },
+        },
+      ],
+      speedTraces: [
+        {
+          x: s.time,
+          y: s.relativeSpeed,
+          name: 'v(t) (m/s)',
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: '#fb923c', width: 2 },
+        },
+      ],
+    };
+  }, [sim]);
 
   return (
     <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-8 md:py-10 space-y-7 animate-rise">
@@ -994,7 +1143,7 @@ export default function SimulationLab() {
                   </div>
                 )}
               </div>
-            ) : sim ? (
+            ) : sim && staticCharts ? (
               <div className="p-2 bg-[#05080f]">
                 <PlotlyChart
                   height={440}
@@ -1004,16 +1153,16 @@ export default function SimulationLab() {
                   exportName={`orbitlab_2d_trajectory_${selectedPresetId}`}
                   traces={[
                     {
-                      x: sim.series.r1.filter(isVec2).map((p) => p[0]),
-                      y: sim.series.r1.filter(isVec2).map((p) => p[1]),
+                      x: staticCharts.r1x,
+                      y: staticCharts.r1y,
                       name: 'مسار الجسم ١ (r₁)',
                       type: 'scatter',
                       mode: 'lines',
                       line: { color: PHYSICS_COLORS.body1, width: 2 },
                     },
                     {
-                      x: sim.series.r2.filter(isVec2).map((p) => p[0]),
-                      y: sim.series.r2.filter(isVec2).map((p) => p[1]),
+                      x: staticCharts.r2x,
+                      y: staticCharts.r2y,
                       name: 'مسار الجسم ٢ (r₂)',
                       type: 'scatter',
                       mode: 'lines',
@@ -1288,177 +1437,70 @@ export default function SimulationLab() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <PlotlyChart
-              title="المسار المداري (الإطار القصوري)"
-              subtitle="موضع الجسم الأول r₁، والجسم الثاني r₂، ومركز الكتلة R"
-              xTitle="x (m)"
-              yTitle="y (m)"
-              equalAspect
-              exportName={`orbitlab_orbital_${selectedPresetId}`}
-              traces={[
-                {
-                  x: sim.series.r1.filter(isVec2).map((p) => p[0]),
-                  y: sim.series.r1.filter(isVec2).map((p) => p[1]),
-                  name: 'الجسم ١ (r₁)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: PHYSICS_COLORS.body1, width: 2 },
-                },
-                {
-                  x: sim.series.r2.filter(isVec2).map((p) => p[0]),
-                  y: sim.series.r2.filter(isVec2).map((p) => p[1]),
-                  name: 'الجسم ٢ (r₂)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: PHYSICS_COLORS.body2, width: 2 },
-                },
-                {
-                  x: sim.series.com.filter(isVec2).map((p) => p[0]),
-                  y: sim.series.com.filter(isVec2).map((p) => p[1]),
-                  name: 'مركز الكتلة (R)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: PHYSICS_COLORS.com, width: 1.5, dash: 'dot' },
-                },
-              ]}
-            />
-            <PlotlyChart
-              title="المسار النسبي (r = r₁ − r₂)"
-              subtitle="الحركة المكافئة لجسم واحد متمركزة عند الجسم الثاني"
-              xTitle="r_x (m)"
-              yTitle="r_y (m)"
-              equalAspect
-              exportName={`orbitlab_relative_${selectedPresetId}`}
-              traces={[
-                {
-                  x: sim.series.relative.filter(isVec2).map((p) => p[0]),
-                  y: sim.series.relative.filter(isVec2).map((p) => p[1]),
-                  name: 'r(t) = r₁ − r₂',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: PHYSICS_COLORS.reduced, width: 2.2 },
-                },
-                {
-                  x: [0],
-                  y: [0],
-                  name: 'الأصل (m₂)',
-                  type: 'scatter',
-                  mode: 'markers',
-                  marker: { color: PHYSICS_COLORS.body2, size: 9 },
-                },
-              ]}
-            />
-            <PlotlyChart
-              title="الطاقة الميكانيكية مقابل الزمن E(t)"
-              subtitle="E(t) = K + U = ½m₁v₁² + ½m₂v₂² − Gm₁m₂/r"
-              xTitle="Time t (s)"
-              yTitle="Energy (J)"
-              exportName={`orbitlab_energy_${selectedPresetId}`}
-              traces={[
-                {
-                  x: sim.series.time,
-                  y: sim.series.energy,
-                  name: 'E (الكلية)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: PHYSICS_COLORS.energy, width: 2.3 },
-                },
-                ...(sim.series.kineticEnergy
-                  ? [
-                      {
-                        x: sim.series.time,
-                        y: sim.series.kineticEnergy,
-                        name: 'K (الحركية)',
-                        type: 'scatter' as const,
-                        mode: 'lines' as const,
-                        line: { color: '#38bdf8', width: 1.5, dash: 'dot' as const },
-                      },
-                    ]
-                  : []),
-                ...(sim.series.potentialEnergy
-                  ? [
-                      {
-                        x: sim.series.time,
-                        y: sim.series.potentialEnergy,
-                        name: 'U (الكامنة)',
-                        type: 'scatter' as const,
-                        mode: 'lines' as const,
-                        line: { color: '#fb7185', width: 1.5, dash: 'dot' as const },
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-            <PlotlyChart
-              title="الزخم الزاوي مقابل الزمن Lz(t)"
-              subtitle="L_z(t) = m₁(x₁v₁y − y₁v₁x) + m₂(x₂v₂y − y₂v₂x)"
-              xTitle="Time t (s)"
-              yTitle="L_z (kg·m²/s)"
-              exportName={`orbitlab_momentum_${selectedPresetId}`}
-              traces={[
-                {
-                  x: sim.series.time,
-                  y: sim.series.angularMomentum,
-                  name: 'L_z(t)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: PHYSICS_COLORS.momentum, width: 2 },
-                },
-              ]}
-            />
-            {sim.series.linearMomentumMagnitude && (
-              <PlotlyChart
-                title="مقدار الزخم الخطي الكلي |P(t)|"
-                subtitle="P(t) = m₁v₁ + m₂v₂ (كمية محفوظة في النظام المعزول)"
-                xTitle="Time t (s)"
-                yTitle="|P| (kg·m/s)"
-                exportName={`orbitlab_linear_momentum_${selectedPresetId}`}
-                traces={[
-                  {
-                    x: sim.series.time,
-                    y: sim.series.linearMomentumMagnitude,
-                    name: '|P(t)|',
-                    type: 'scatter',
-                    mode: 'lines',
-                    line: { color: '#a78bfa', width: 2 },
-                  },
-                ]}
-              />
+            {staticCharts && (
+              <>
+                <PlotlyChart
+                  title="المسار المداري (الإطار القصوري)"
+                  subtitle="موضع الجسم الأول r₁، والجسم الثاني r₂، ومركز الكتلة R"
+                  xTitle="x (m)"
+                  yTitle="y (m)"
+                  equalAspect
+                  exportName={`orbitlab_orbital_${selectedPresetId}`}
+                  traces={staticCharts.orbitalTraces}
+                />
+                <PlotlyChart
+                  title="المسار النسبي (r = r₁ − r₂)"
+                  subtitle="الحركة المكافئة لجسم واحد متمركزة عند الجسم الثاني"
+                  xTitle="r_x (m)"
+                  yTitle="r_y (m)"
+                  equalAspect
+                  exportName={`orbitlab_relative_${selectedPresetId}`}
+                  traces={staticCharts.relativeTraces}
+                />
+                <PlotlyChart
+                  title="الطاقة الميكانيكية مقابل الزمن E(t)"
+                  subtitle="E(t) = K + U = ½m₁v₁² + ½m₂v₂² − Gm₁m₂/r"
+                  xTitle="Time t (s)"
+                  yTitle="Energy (J)"
+                  exportName={`orbitlab_energy_${selectedPresetId}`}
+                  traces={staticCharts.energyTraces}
+                />
+                <PlotlyChart
+                  title="الزخم الزاوي مقابل الزمن Lz(t)"
+                  subtitle="L_z(t) = m₁(x₁v₁y − y₁v₁x) + m₂(x₂v₂y − y₂v₂x)"
+                  xTitle="Time t (s)"
+                  yTitle="L_z (kg·m²/s)"
+                  exportName={`orbitlab_momentum_${selectedPresetId}`}
+                  traces={staticCharts.angularMomentumTraces}
+                />
+                {staticCharts.linearMomentumTraces && (
+                  <PlotlyChart
+                    title="مقدار الزخم الخطي الكلي |P(t)|"
+                    subtitle="P(t) = m₁v₁ + m₂v₂ (كمية محفوظة في النظام المعزول)"
+                    xTitle="Time t (s)"
+                    yTitle="|P| (kg·m/s)"
+                    exportName={`orbitlab_linear_momentum_${selectedPresetId}`}
+                    traces={staticCharts.linearMomentumTraces}
+                  />
+                )}
+                <PlotlyChart
+                  title="المسافة الفاصلة مقابل الزمن r(t)"
+                  subtitle="تتبع تغير البُعد الفاصل ‖r₁ − r₂‖ عبر الزمن"
+                  xTitle="Time t (s)"
+                  yTitle="Separation r (m)"
+                  exportName={`orbitlab_separation_${selectedPresetId}`}
+                  traces={staticCharts.separationTraces}
+                />
+                <PlotlyChart
+                  title="السرعة النسبية مقابل الزمن v(t)"
+                  subtitle="‖v₁(t) − v₂(t)‖ — تبلغ ذروتها عند الحضيض وتنخفض عند الأوج"
+                  xTitle="Time t (s)"
+                  yTitle="Relative Speed v (m/s)"
+                  exportName={`orbitlab_speed_${selectedPresetId}`}
+                  traces={staticCharts.speedTraces}
+                />
+              </>
             )}
-            <PlotlyChart
-              title="المسافة الفاصلة مقابل الزمن r(t)"
-              subtitle="تتبع تغير البُعد الفاصل ‖r₁ − r₂‖ عبر الزمن"
-              xTitle="Time t (s)"
-              yTitle="Separation r (m)"
-              exportName={`orbitlab_separation_${selectedPresetId}`}
-              traces={[
-                {
-                  x: sim.series.time,
-                  y: sim.series.separation,
-                  name: 'r(t) (m)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#38bdf8', width: 2 },
-                },
-              ]}
-            />
-            <PlotlyChart
-              title="السرعة النسبية مقابل الزمن v(t)"
-              subtitle="‖v₁(t) − v₂(t)‖ — تبلغ ذروتها عند الحضيض وتنخفض عند الأوج"
-              xTitle="Time t (s)"
-              yTitle="Relative Speed v (m/s)"
-              exportName={`orbitlab_speed_${selectedPresetId}`}
-              traces={[
-                {
-                  x: sim.series.time,
-                  y: sim.series.relativeSpeed,
-                  name: 'v(t) (m/s)',
-                  type: 'scatter',
-                  mode: 'lines',
-                  line: { color: '#fb923c', width: 2 },
-                },
-              ]}
-            />
           </div>
         </section>
       )}

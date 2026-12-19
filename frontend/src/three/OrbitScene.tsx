@@ -45,6 +45,8 @@ export interface OrbitSceneProps {
   cameraPreset?: CameraPreset;
   /** Optional continuous subtle spin / animation */
   autoSpin?: boolean;
+  /** Optional internal progress rate (cycles/sec) so static showcase pages avoid 60fps React re-renders */
+  autoAdvanceSpeed?: number;
   className?: string;
 }
 
@@ -148,12 +150,15 @@ export function OrbitScene({
   showGrid = true,
   cameraPreset = 'perspective',
   autoSpin = false,
+  autoAdvanceSpeed = 0,
   className = '',
 }: OrbitSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglOk, setWebglOk] = useState(true);
   const stateRef = useRef({
     progress,
+    internalProgress: progress,
+    autoAdvanceSpeed,
     showTrajectories,
     showVelocityVectors,
     showForceVectors,
@@ -166,6 +171,7 @@ export function OrbitScene({
   });
 
   stateRef.current.progress = progress;
+  stateRef.current.autoAdvanceSpeed = autoAdvanceSpeed;
   stateRef.current.showTrajectories = showTrajectories;
   stateRef.current.showVelocityVectors = showVelocityVectors;
   stateRef.current.showForceVectors = showForceVectors;
@@ -181,13 +187,15 @@ export function OrbitScene({
   const sceneDataRef = useRef<{
     rebuild?: () => void;
     transform: { cx: number; cy: number; scale: number };
+    maxForce: number;
     series: SimulationSeries | null | undefined;
     reducedRelative: Vec2[] | null | undefined;
     compareMode: OrbitSceneProps['compareMode'];
     massRatio: number;
   }>({
     transform: { cx: 0, cy: 0, scale: 1 },
-    series,
+    maxForce: 0,
+    series: series,
     reducedRelative,
     compareMode,
     massRatio,
@@ -304,6 +312,8 @@ export function OrbitScene({
       }
       trajLines.length = 0;
       ghostLine = null;
+      sceneDataRef.current.maxForce = 0;
+      stateRef.current.internalProgress = stateRef.current.progress;
 
       const { series: s, reducedRelative: rr, compareMode: cm, massRatio: mr } = sceneDataRef.current;
 
@@ -337,6 +347,15 @@ export function OrbitScene({
         const allPts: Array<Vec2 | null | undefined> = [...s.r1, ...s.r2, ...comArr];
         const tr = computeScale(allPts);
         sceneDataRef.current.transform = tr;
+
+        let peakForce = 0;
+        if (Array.isArray(s.force)) {
+          for (let i = 0; i < s.force.length; i++) {
+            const fv = s.force[i];
+            if (isFiniteNum(fv) && fv > peakForce) peakForce = fv;
+          }
+        }
+        sceneDataRef.current.maxForce = peakForce;
 
         const l1 = buildLine(s.r1, tr, '#f59e0b', 0.85, 0.0);
         const l2 = buildLine(s.r2, tr, '#38bdf8', 0.92, 0.01);
@@ -448,8 +467,12 @@ export function OrbitScene({
         lastTime = now;
 
         const st = stateRef.current;
-        const { series: s, reducedRelative: rr, compareMode: cm, transform: tr } = sceneDataRef.current;
-        const safeProgress = Number.isFinite(st.progress) ? Math.min(1, Math.max(0, st.progress)) : 0;
+        const { series: s, reducedRelative: rr, compareMode: cm, transform: tr, maxForce } = sceneDataRef.current;
+        if (st.autoAdvanceSpeed > 0) {
+          st.internalProgress = (st.internalProgress + dt * st.autoAdvanceSpeed) % 1;
+        }
+        const activeProgress = st.autoAdvanceSpeed > 0 ? st.internalProgress : st.progress;
+        const safeProgress = Number.isFinite(activeProgress) ? Math.min(1, Math.max(0, activeProgress)) : 0;
 
         grid.visible = st.showGrid;
         for (const l of trajLines) l.visible = st.showTrajectories;
@@ -607,16 +630,9 @@ export function OrbitScene({
           // Mutual gravitational force arrows (equal and opposite per Newton's 3rd law)
           if (st.showForceVectors && hasR1 && hasR2 && Array.isArray(s.force) && s.force.length > 0) {
             const fCur = s.force[Math.min(idx, s.force.length - 1)];
-            let maxF = 0;
-            const sampleEnd = Math.min(50, s.force.length);
-            for (let i = 0; i < sampleEnd; i++) {
-              const fVal = s.force[i];
-              if (isFiniteNum(fVal) && fVal > maxF) maxF = fVal;
-            }
-            if (isFiniteNum(fCur) && fCur > maxF) maxF = fCur;
             const fRatio =
-              isFiniteNum(fCur) && maxF > 0
-                ? Math.min(1.85, Math.max(0.75, (fCur / maxF) * 1.45))
+              isFiniteNum(fCur) && maxForce > 0
+                ? Math.min(1.85, Math.max(0.75, (fCur / maxForce) * 1.45))
                 : 0;
             const sep3 = _p1.distanceTo(_p2);
             if (fRatio > 0 && Number.isFinite(sep3) && sep3 > 1e-4) {
