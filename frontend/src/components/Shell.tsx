@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, FileText, ArrowUpLeft } from 'lucide-react';
-import { fetchHealth } from '../lib/api';
+import { fetchHealth, getEngineSource, subscribeEngineSource, type EngineSource } from '../lib/api';
 import { cn } from '../lib/utils';
 
 const NAV_LINKS = [
@@ -47,14 +47,14 @@ function OrbitMark() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
+  const [engineSource, setEngineSource] = useState<EngineSource>(() => getEngineSource());
   const { pathname } = useLocation();
   const isSimPage = pathname === '/simulation';
 
   useEffect(() => {
-    fetchHealth()
-      .then(() => setApiOnline(true))
-      .catch(() => setApiOnline(false));
+    const unsub = subscribeEngineSource(setEngineSource);
+    fetchHealth().catch(() => {});
+    return unsub;
   }, []);
 
   return (
@@ -105,14 +105,20 @@ export function Shell({ children }: { children: ReactNode }) {
               <span
                 className={cn(
                   'w-1.5 h-1.5 rounded-full',
-                  apiOnline === true
+                  engineSource === 'remote'
                     ? 'bg-teal-400'
-                    : apiOnline === false
-                      ? 'bg-rose-400'
+                    : engineSource === 'local'
+                      ? 'bg-sky-400'
                       : 'bg-slate-400',
                 )}
               />
-              <span>{apiOnline === true ? 'المحرك متصل · SI' : apiOnline === false ? 'المحرك غير متصل' : 'وحدات SI'}</span>
+              <span>
+                {engineSource === 'remote'
+                  ? 'المحرك متصل · SI'
+                  : engineSource === 'local'
+                    ? 'المحرك المدمج · SI'
+                    : 'وحدات SI'}
+              </span>
             </span>
 
             <button

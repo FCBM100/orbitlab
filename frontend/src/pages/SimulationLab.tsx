@@ -1120,6 +1120,7 @@ export default function SimulationLab() {
                   showReducedGhost={showReducedGhost}
                   showGrid={showGrid}
                   cameraPreset={cameraPreset}
+                  onWebGLError={() => setViewMode('2d')}
                 />
                 {showCoordinates && live && (
                   <div

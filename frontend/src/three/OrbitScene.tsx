@@ -48,6 +48,7 @@ export interface OrbitSceneProps {
   /** Optional internal progress rate (cycles/sec) so static showcase pages avoid 60fps React re-renders */
   autoAdvanceSpeed?: number;
   className?: string;
+  onWebGLError?: () => void;
 }
 
 const _p1 = new THREE.Vector3();
@@ -152,9 +153,12 @@ export function OrbitScene({
   autoSpin = false,
   autoAdvanceSpeed = 0,
   className = '',
+  onWebGLError,
 }: OrbitSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglOk, setWebglOk] = useState(true);
+  const onWebGLErrorRef = useRef(onWebGLError);
+  onWebGLErrorRef.current = onWebGLError;
   const stateRef = useRef({
     progress,
     internalProgress: progress,
@@ -209,13 +213,25 @@ export function OrbitScene({
   useEffect(() => {
     if (!hasWebGLSupport()) {
       setWebglOk(false);
+      onWebGLErrorRef.current?.();
       return;
     }
     const container = mountRef.current;
     if (!container) return;
 
-    const renderer = createStudioRenderer(container);
-    const { scene, envDispose } = setupStudioScene(renderer);
+    let renderer: THREE.WebGLRenderer;
+    let scene: THREE.Scene;
+    let envDispose: () => void;
+    try {
+      renderer = createStudioRenderer(container);
+      const studio = setupStudioScene(renderer);
+      scene = studio.scene;
+      envDispose = studio.envDispose;
+    } catch {
+      setWebglOk(false);
+      onWebGLErrorRef.current?.();
+      return;
+    }
 
     const camera = new THREE.PerspectiveCamera(
       42,
@@ -712,5 +728,5 @@ export function OrbitScene({
     );
   }
 
-  return <div ref={mountRef} className={`w-full h-full relative ${className}`} />;
+  return <div ref={mountRef} data-testid="orbit-canvas-wrapper" className={`w-full h-full relative ${className}`} />;
 }

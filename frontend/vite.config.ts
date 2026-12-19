@@ -19,6 +19,15 @@ export default defineConfig({
     allowedHosts: true,
     hmr: false,
     ws: false,
+    fs: {
+      allow: [path.resolve(frontendRoot, '..')],
+    },
+    proxy: {
+      '/api': {
+        target: process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:3000',
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     port: 3000,

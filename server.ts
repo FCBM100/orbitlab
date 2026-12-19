@@ -27,7 +27,7 @@ const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_DIR = path.resolve(ROOT_DIR, 'frontend');
 const DIST_DIR = path.resolve(FRONTEND_DIR, 'dist');
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const HOST = process.env.HOST || '0.0.0.0';
 
 function nonFiniteReplacer(_key: string, value: unknown): unknown {
   return typeof value === 'number' && !Number.isFinite(value) ? null : value;
@@ -226,10 +226,19 @@ function handleApiError(res: Response, err: unknown) {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
-  app.use((_req: Request, res: Response, next) => {
+  app.set('trust proxy', 1);
+  app.use((req: Request, res: Response, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (req.path.startsWith('/api')) {
+      res.setHeader('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      if (req.method === 'OPTIONS') {
+        return res.status(204).end();
+      }
+    }
     next();
   });
   app.use(express.json({ limit: '256kb' }));
@@ -511,11 +520,32 @@ async function startServer() {
     res.status(404).json({ error: 'not_found', detail: 'Unknown API endpoint.' });
   });
 
-  // Mount Vite dev middleware in dev, or serve prebuilt frontend/dist in production
-  const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(DIST_DIR);
-  if (!isProd) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
+  // Mount Vite dev middleware in dev, or serve prebuilt frontend/dist in production / omit-dev envs
+  const distIndexPath = path.resolve(DIST_DIR, 'index.html');
+  const hasDist = fs.existsSync(distIndexPath);
+  const preferProd =
+    process.env.NODE_ENV === 'production' ||
+    process.argv.includes('--prod') ||
+    process.env.npm_lifecycle_event === 'start';
+
+  let viteMod: typeof import('vite') | null = null;
+  if (!(preferProd && hasDist)) {
+    try {
+      viteMod = await import('vite');
+    } catch {
+      viteMod = null;
+    }
+  }
+
+  const serveStaticDist = hasDist && (preferProd || !viteMod);
+
+  if (!serveStaticDist) {
+    if (!viteMod) {
+      throw new Error(
+        'Neither Vite dev dependencies nor a built frontend/dist/index.html were found. Run `npm run build` first.',
+      );
+    }
+    const vite = await viteMod.createServer({
       configFile: path.resolve(FRONTEND_DIR, 'vite.config.ts'),
       server: { middlewareMode: true, allowedHosts: true, hmr: false, ws: false },
       appType: 'spa',
@@ -552,9 +582,9 @@ async function startServer() {
         },
       }),
     );
-    app.get('{*splat}', (_req: Request, res: Response) => {
+    app.get('/{*splat}', (_req: Request, res: Response) => {
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(path.resolve(DIST_DIR, 'index.html'));
+      res.sendFile(distIndexPath);
     });
   }
 
