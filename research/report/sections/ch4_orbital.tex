@@ -1,0 +1,46 @@
+% Chapter 4 — Orbital Mechanics
+\section{Orbital Mechanics of the Relative Motion}
+
+\subsection{Orbital Elements from Initial Conditions}
+For $\ddot{\vec r}=-\kappa\vec r/r^3$ with $\kappa=G(m_1+m_2)$,
+\begin{equation}
+  \epsilon=\frac{v^2}{2}-\frac{\kappa}{r},\quad
+  e=\sqrt{1+\frac{2\epsilon h^2}{\kappa^2}},\quad
+  a=-\frac{\kappa}{2\epsilon}\ (\epsilon<0),\quad
+  T=2\pi\sqrt{\frac{a^3}{\kappa}},
+\end{equation}
+with $h=rv\sin\theta$, $r_p=a(1-e)$ and $r_a=a(1+e)$.
+
+\subsection{Kepler's Laws as Consequences of the Reduction}
+The inverse-square force yields conics, constant $\vec L$ yields constant areal velocity, and
+the period law follows from the ellipse \cite{kepler1609,taylor2005}; $\kappa=G(m_1+m_2)$
+makes it depend on total mass.
+
+\subsection{Circular Orbits}
+At $v_{\mathrm{circ}}=\sqrt{\kappa/r_0}$, $e=0$ and the bodies circle the barycentre at
+$r_0m_2/M$ and $r_0m_1/M$. At $1$\,AU, $v_{\mathrm{circ}}=\VCircularSpeed$\,m/s.
+
+\subsection{Elliptical Orbits}
+For $\epsilon<0$ and $v/v_{\mathrm{circ}}=0.80$,
+$a=\VEllipticalAAU$\,AU, $e=\VEllipticalE$ and $r_p=\VEllipticalPeriAU$\,AU.
+
+\subsection{Parabolic and Hyperbolic Orbits}
+At $v_{\mathrm{esc}}=\sqrt{2\kappa/r_0}=\sqrt2\,v_{\mathrm{circ}}$, $\epsilon=0$ and $e=1$
+($\VEscapeSpeed$\,m/s at $1$\,AU); for $v>v_{\mathrm{esc}}$, $e>1$ and
+$v_\infty=\sqrt{v^2-v_{\mathrm{esc}}^2}$. The hyperbolic preset
+($\VHyperbolicSpeedRatio$) gives $e=\VHyperbolicE$ and the parabolic preset $e=\VParabolicE$.
+
+\subsection{Classification and Reference Configurations}
+Table~\ref{tab:presets} lists eight presets: four vary speed at fixed masses and radius, four
+vary mass ratio up to $10^{-8}$, including Earth--Moon. Orbit type is computed, never assumed.
+
+\begin{table}[H]
+\centering
+\caption{Initial conditions and computed classification of the eight reference systems ($v_0/v_{\mathrm{circ}}$ at $r_0$).}
+\label{tab:presets}
+{\fontsize{8}{9.5}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.95}
+\input{sections/tab_presets}
+}
+\end{table}

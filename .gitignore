@@ -1,0 +1,55 @@
+# ORBITLAB — ORBITLAB
+# Computational Two-Body Physics Laboratory
+# Repository root: ORBITLAB/
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Vite
+.vite/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+.venv/
+env/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Playwright MCP tooling logs (not project source)
+.playwright-mcp/
+
+# LaTeX auxiliaries (keep sources and PDF)
+research/report/*.aux
+research/report/*.log
+research/report/*.out
+research/report/*.toc
+research/report/*.lof
+research/report/*.lot
+research/report/*.nav
+research/report/*.snm
+research/report/*.vrb
+
+# Demo data is committed (bundled offline data)
+# frontend/public/demo/*.json  <- intentionally committed

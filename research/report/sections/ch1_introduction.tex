@@ -1,0 +1,29 @@
+% Chapter 1 — Introduction
+\section{Introduction}
+
+\subsection{Background}
+Two gravitating bodies form a nonlinear system with an exact solution
+\cite{taylor2005,goldstein2002}: the motion separates into a uniformly moving centre of mass
+and a one-body orbit with reduced mass $\mu=m_1m_2/(m_1+m_2)$.
+
+\subsection{Problem Statement}
+Euler, velocity Verlet, RK4 and Dormand--Prince methods differ in order, cost and conservation
+\cite{hairer1993}; their errors must be measured, and model differences classified.
+
+\subsection{Research Questions}
+(i) How is $\mu$ derived and bounded? (ii) How closely does the reduced model reproduce the
+full motion? (iii) How do orbit classes follow from energy and angular momentum? (iv) How do
+the integrators compare? (v) How can the results form a reproducible laboratory?
+
+\subsection{Objectives}
+Derive the reduction; implement both models in Python; run eight controlled experiments;
+compare models and solvers; and build the ORBITLAB web laboratory.
+
+\subsection{Significance}
+The study links an analytical theorem to measured numerical behaviour and supplies open code,
+datasets and a teaching tool.
+
+\subsection{Scope and Limitations}
+Two point masses move in a plane under Newtonian gravity; relativity, radiation, tides and
+three-body effects are excluded. We adopt
+$G=6.67430\times10^{-11}$\,m$^3$\,kg$^{-1}$\,s$^{-2}$.

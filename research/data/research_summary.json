@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-12-18T18:03:27Z",
+  "presets": {
+    "circular": {
+      "classification": "circular",
+      "maxPositionDifference_m": 0.0027681885004916212,
+      "energyDrift": 6.95461050984744e-13,
+      "angularMomentumDrift": 3.474471486496713e-13
+    },
+    "elliptical": {
+      "classification": "elliptical",
+      "maxPositionDifference_m": 0.00826708267944532,
+      "energyDrift": 4.0528749270987676e-10,
+      "angularMomentumDrift": 3.180950624427568e-11
+    },
+    "parabolic": {
+      "classification": "parabolic",
+      "maxPositionDifference_m": 0.008319608989935907,
+      "energyDrift": null,
+      "angularMomentumDrift": 5.49958140916529e-14
+    },
+    "hyperbolic": {
+      "classification": "hyperbolic",
+      "maxPositionDifference_m": 0.0007349606066157407,
+      "energyDrift": 7.16629527530366e-11,
+      "angularMomentumDrift": 4.954877398804588e-14
+    },
+    "equal-mass": {
+      "classification": "circular",
+      "maxPositionDifference_m": 0.0003006601027715764,
+      "energyDrift": 6.863979260017707e-13,
+      "angularMomentumDrift": 3.4320532097074546e-13
+    },
+    "unequal-mass": {
+      "classification": "circular",
+      "maxPositionDifference_m": 0.004990399734907627,
+      "energyDrift": 6.85096005435243e-13,
+      "angularMomentumDrift": 3.4236065023637003e-13
+    },
+    "extreme-ratio": {
+      "classification": "circular",
+      "maxPositionDifference_m": 0.0013323705143662805,
+      "energyDrift": 9.261752497665264e-14,
+      "angularMomentumDrift": 4.606992224616921e-14
+    },
+    "earth-moon": {
+      "classification": "circular",
+      "maxPositionDifference_m": 1.1405690612668881e-05,
+      "energyDrift": 6.885968081603046e-13,
+      "angularMomentumDrift": 3.4421047278314185e-13
+    }
+  },
+  "experimentMetrics": {
+    "reduced-mass-ratio": {
+      "equalMassRatio": 0.25,
+      "extremeRatioMuOverM": 0.000998002996004994,
+      "asymptoteMuOverM2": 0.0009990009990009992,
+      "maxMu": 5.966233766233767e+24
+    },
+    "force-separation": {
+      "fittedExponent": -2.0000000000000004,
+      "forceAtRMin": 2.9265398824532e+25,
+      "forceAtRMax": 2.9265398824532e+19
+    },
+    "velocity-orbit": {
+      "circularSpeed_m_s": 29785.186897754145,
+      "escapeSpeed_m_s": 42122.615268621325,
+      "escapeRatio": 1.414213562373095,
+      "transitions": [
+        {
+          "from": "elliptical",
+          "to": "circular",
+          "vOverVcirc": 1.0
+        },
+        {
+          "from": "circular",
+          "to": "elliptical",
+          "vOverVcirc": 1.05
+        },
+        {
+          "from": "elliptical",
+          "to": "hyperbolic",
+          "vOverVcirc": 1.4500000000000002
+        }
+      ]
+    },
+    "energy-conservation": {
+      "bestSolver": "rk4",
+      "bestMaxRelativeError": 5.469531337552202e-11,
+      "worstSolver": "euler",
+      "worstMaxRelativeError": 0.12110355313971763,
+      "ratioWorstToBest": 2214148629.3031373
+    },
+    "angular-momentum": {
+      "bestSolver": "verlet",
+      "bestMaxRelativeError": 1.9989114200556404e-15,
+      "worstSolver": "euler",
+      "worstMaxRelativeError": 0.06659454340865721
+    },
+    "integrator-comparison": {
+      "bestSolver": "rk4",
+      "bestMaxError_m": 0.0017521908277272266,
+      "worstSolver": "euler",
+      "worstMaxError_m": 303684.0340294696,
+      "accuracyRatio": 173316758.21142113
+    },
+    "timestep-sensitivity": {
+      "observedOrders": {
+        "euler": 0.8194912229792366,
+        "verlet": 1.9995731528763596,
+        "rk4": 4.094303492680766
+      },
+      "referenceSteps": 8000
+    },
+    "extreme-ratio": {
+      "onePercentRatio": 0.01,
+      "muOverM2AtOnePercent": 0.9900990099009902,
+      "moonMassRatio": 0.012293627139077726,
+      "moonMuOverM2": 0.9878556707169819
+    }
+  },
+  "values": {
+    "MuEarthMoon": "7.25\\times10^{22}",
+    "MuEarthMoonRatio": "0.0120",
+    "MuEarthMoonRatioPct": "1.20\\%",
+    "MuOverMoon": "0.9879",
+    "EqualMuOverM": "0.25",
+    "TotalEarthMoon": "6.046\\times10^{24}",
+    "ReducedGeneral": "0.25",
+    "ExtremeRatio": "1\\times10^{-8}",
+    "ExtremeMuOverM": "1.00\\times10^{-8}",
+    "ExtremeMu": "1.99\\times10^{22}",
+    "ExtremeSecondaryMass": "1.99\\times10^{22}",
+    "ExtremeSecondaryMassFraction": "1.00\\times10^{-8}",
+    "EarthMoonPeriodDays": "27.28",
+    "EllipticalE": "0.3276",
+    "EllipticalAAU": "0.7532",
+    "EllipticalPeriAU": "0.5065",
+    "HyperbolicE": "1.2500",
+    "HyperbolicSpeedRatio": "1.50",
+    "ParabolicE": "1.0000",
+    "CircularSpeed": "2.9785\\times10^{4}",
+    "EscapeSpeed": "4.2123\\times10^{4}",
+    "PosDiffEarthMoon": "1.14\\times10^{-5}",
+    "VelDiffEarthMoon": "3.24\\times10^{-11}",
+    "MeanPosDiffEarthMoon": "3.40\\times10^{-6}",
+    "PosDiffElliptical": "8.27\\times10^{-3}",
+    "VelDiffElliptical": "3.91\\times10^{-9}",
+    "MeanPosDiffElliptical": "1.98\\times10^{-3}",
+    "PosDiffCircular": "2.77\\times10^{-3}",
+    "VelDiffCircular": "4.57\\times10^{-10}",
+    "MeanPosDiffCircular": "1.51\\times10^{-3}",
+    "PosDiffHyperbolic": "7.35\\times10^{-4}",
+    "VelDiffHyperbolic": "9.01\\times10^{-11}",
+    "MeanPosDiffHyperbolic": "3.04\\times10^{-4}",
+    "PosDiffEqual": "3.01\\times10^{-4}",
+    "VelDiffEqual": "1.01\\times10^{-11}",
+    "MeanPosDiffEqual": "5.23\\times10^{-5}",
+    "PosDiffUnequal": "4.99\\times10^{-3}",
+    "VelDiffUnequal": "2.34\\times10^{-10}",
+    "MeanPosDiffUnequal": "2.55\\times10^{-3}",
+    "PosDiffExtreme": "1.33\\times10^{-3}",
+    "VelDiffExtreme": "2.42\\times10^{-8}",
+    "MeanPosDiffExtreme": "5.05\\times10^{-4}",
+    "PosDiffParabolic": "8.32\\times10^{-3}",
+    "VelDiffParabolic": "2.90\\times10^{-10}",
+    "MeanPosDiffParabolic": "3.94\\times10^{-3}",
+    "DriftERKfour": "5.5\\times10^{-11}",
+    "FinalDriftERKfour": "5.5\\times10^{-11}",
+    "DriftEDOP": "1.9\\times10^{-10}",
+    "FinalDriftEDOP": "3.2\\times10^{-12}",
+    "DriftEVerlet": "6.2\\times10^{-9}",
+    "FinalDriftEVerlet": "2.0\\times10^{-15}",
+    "DriftEEuler": "1.2\\times10^{-1}",
+    "FinalDriftEEuler": "1.2\\times10^{-1}",
+    "DriftLVerlet": "2.0\\times10^{-15}",
+    "DriftLRKfour": "2.7\\times10^{-11}",
+    "DriftLDOP": "9.3\\times10^{-11}",
+    "DriftLEuler": "6.7\\times10^{-2}",
+    "IntErrRKfour": "1.75\\times10^{-3}",
+    "IntMeanRKfour": "9.02\\times10^{-4}",
+    "IntRuntimeRKfour": "33.3",
+    "IntErrVerlet": "1.55\\times10^{2}",
+    "IntMeanVerlet": "8.15\\times10^{1}",
+    "IntRuntimeVerlet": "17.1",
+    "IntErrEuler": "3.04\\times10^{5}",
+    "IntMeanEuler": "9.34\\times10^{4}",
+    "IntRuntimeEuler": "8.8",
+    "IntRatio": "1.7\\times10^{8}",
+    "ForceExponent": "-2.000000",
+    "ForceAtRMin": "2.93\\times10^{25}",
+    "ForceAtRMax": "2.93\\times10^{19}",
+    "OrderEuler": "0.82",
+    "OrderVerlet": "2.00",
+    "OrderRKfour": "4.09",
+    "EscapeRatio": "1.4142",
+    "CircularSpeedVector": "2.9785\\times10^{4}",
+    "EscapeSpeedVector": "4.2123\\times10^{4}",
+    "ExtremeApproxOnePct": "0.9901",
+    "MoonMassRatio": "0.0123",
+    "RatioPeak": "0.2500",
+    "RatioExtremeLow": "9.98\\times10^{-4}"
+  }
+}

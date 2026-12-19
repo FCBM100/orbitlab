@@ -1,0 +1,31 @@
+% Appendices A–E
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titleformat{\section}{\normalfont\fontsize{13}{16}\selectfont\bfseries}{Appendix \thesection ---}{0.5em}{}
+\titlespacing*{\section}{0pt}{4pt plus 1pt minus 1pt}{2pt}
+
+\section{Selected Numerical Data}
+Full-precision data are in the results files. For the circular preset $|e|<10^{-10}$ and
+$a=r_0$ to twelve figures; for the parabolic preset $\epsilon=0$ to $10^{-16}$ and
+$e=\VParabolicE$. Each preset CSV stores time, positions, separation, energy and momentum.
+
+\section{Reduced-Mass Sweep Summary}
+At 61 log-spaced ratios $x\in[10^{-3},10^3]$, $\mu/M=x/(1+x)^2$ peaks at $\VRatioPeak$
+($x=1$), with equal values $\VRatioExtremeLow$ at both extremes; $\mu/m_2=1/(1+x)$ falls from
+0.999 to 0.000999 (Figure~\ref{fig:laws}a).
+
+\section{Integrator Verification Details}
+Against DOP853 at $\Delta t=T/500$, mean errors are $\VIntMeanEuler$\,m (Euler),
+$\VIntMeanVerlet$\,m (Verlet) and $\VIntMeanRKfour$\,m (RK4); runtimes are
+$\VIntRuntimeEuler$, $\VIntRuntimeVerlet$ and $\VIntRuntimeRKfour$\,ms.
+
+\section{HTTP API Summary}
+{\footnotesize\noindent Routes: \texttt{GET /api/health}, \texttt{GET /api/constants}, \texttt{GET /api/presets},\\
+\texttt{POST /api/calculator/reduced-mass}, \texttt{POST /api/simulation/two-body},\\
+\texttt{POST /api/simulation/reduced-mass}, \texttt{POST /api/simulation/preset},\\
+\texttt{POST /api/simulation/compare}, \texttt{GET /api/experiments},\\
+\texttt{POST /api/experiments/\{id\}/run}; all return validated JSON.\par}
+
+\section{Reproducibility and File Manifest}
+{\footnotesize\noindent Reproduce with \texttt{pytest}, \texttt{uvicorn app.main:app}, \texttt{npm run dev} and two\\
+\texttt{pdflatex} passes; run \texttt{scripts/generate\_research\_data.py} from the root.\par}

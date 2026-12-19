@@ -1,0 +1,58 @@
+% Chapter 6 — Experimental Design
+\section{Experimental Design}
+\noindent
+Eight deterministic experiments are specified by objective, question, hypothesis, independent
+variable (IV), controlled variables (CV), procedure, measurements and expectation.
+
+\subsection{Experiment 1 --- Force versus Separation}
+\textbf{Objective:} verify $F\propto r^{-2}$. \textbf{Question:} is the slope $-2$?
+\textbf{Hypothesis:} yes. \textbf{IV:} $r=10^9$--$10^{13}$\,m, 41 log-spaced values.
+\textbf{CV:} masses, $G$. \textbf{Procedure:} evaluate $F=Gm_1m_2/r^2$, fit $\log F$ on
+$\log r$. \textbf{Measured:} $F(r)$, slope, endpoint forces. \textbf{Expected:} $-2.000$,
+factor 16 per decade.
+
+\subsection{Experiment 2 --- Initial Speed and Orbit Class}
+\textbf{Objective:} locate escape. \textbf{Question:} when is the orbit unbound?
+\textbf{Hypothesis:} at $v/v_{\mathrm{circ}}=\sqrt2$. \textbf{IV:} speed ratio 0.2--2.0, 41
+steps. \textbf{CV:} solar and terrestrial masses, 1\,AU, perpendicular launch.
+\textbf{Procedure:} evaluate energy, eccentricity, class. \textbf{Measured:} classes, critical
+ratio, speeds. \textbf{Expected:} circular, elliptical, parabolic, hyperbolic.
+
+\subsection{Experiment 3 --- Conservation of Energy}
+\textbf{Objective:} compare energy conservation. \textbf{Question:} how large is the error?
+\textbf{Hypothesis:} Euler drifts, Verlet oscillates, RK4/DOP853 stay near round-off.
+\textbf{IV:} solver. \textbf{CV:} Earth--Moon circular preset, $\Delta t=T/1200$, one period.
+\textbf{Procedure:} evaluate $|E(t)-E_0|/|E_0|$. \textbf{Measured:} max, final, series.
+\textbf{Expected:} Euler $\gg$ Verlet $>$ RK4 $\approx$ DOP853.
+
+\subsection{Experiment 4 --- Conservation of Angular Momentum}
+\textbf{Objective:} test rotational invariance. \textbf{Question:} is $L_z$ preserved?
+\textbf{Hypothesis:} Verlet is exact to round-off. \textbf{IV:} solver. \textbf{CV:} as in
+Experiment~3. \textbf{Procedure:} evaluate $L_z=\sum_i m_i(x_iv_{iy}-y_iv_{ix})$.
+\textbf{Measured:} max, final, series. \textbf{Expected:} at or below energy error, Verlet
+near precision.
+
+\subsection{Experiment 5 --- Integrator Accuracy}
+\textbf{Objective:} rank solvers. \textbf{Question:} how accurate at $\Delta t=T/500$?
+\textbf{Hypothesis:} RK4 best, Euler worst. \textbf{IV:} solver. \textbf{CV:} circular preset,
+DOP853 reference. \textbf{Procedure:} compare body~1 positions. \textbf{Measured:} max, mean,
+final error, runtime. \textbf{Expected:} RK4 $<$ Verlet $\ll$ Euler.
+
+\subsection{Experiment 6 --- Time-Step Sensitivity}
+\textbf{Objective:} measure convergence orders. \textbf{Question:} do slopes match 1, 2, 4?
+\textbf{Hypothesis:} yes. \textbf{IV:} five steps $T/240$--$T/3840$. \textbf{CV:} circular
+preset, reference. \textbf{Procedure:} maximum position error versus step.
+\textbf{Measured:} errors, slopes. \textbf{Expected:} about 1.0, 2.0, 4.0.
+
+\subsection{Experiment 7 --- Reduced Mass versus Mass Ratio}
+\textbf{Objective:} map $\mu/M$ and $\mu/m_2$. \textbf{Question:} where is the peak?
+\textbf{Hypothesis:} $\mu/M=1/4$ at $m_2/m_1=1$. \textbf{IV:} 61 log-spaced ratios
+$10^{-3}$--$10^3$. \textbf{CV:} $M=10^{30}$\,kg. \textbf{Procedure:} evaluate the ratios.
+\textbf{Measured:} curves, peak, endpoints. \textbf{Expected:} symmetric peak 0.25.
+
+\subsection{Experiment 8 --- Extreme Ratio and Earth--Moon}
+\textbf{Objective:} test the small-secondary limit. \textbf{Question:} how close is $\mu$ to
+$m_2$? \textbf{Hypothesis:} $\mu/m_2=1/(1+m_2/m_1)$. \textbf{IV:} ratios $10^{-2}$,
+$10^{-4}$, $10^{-6}$, Moon--Earth. \textbf{CV:} solar-mass primary. \textbf{Procedure:}
+evaluate $\mu$, $\mu/M$, $\mu/m_2$, $1-\mu/m_2$. \textbf{Measured:} ratios, errors.
+\textbf{Expected:} $0.9901$ at $10^{-2}$, $0.9879$ for the Moon.

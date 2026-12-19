@@ -1,0 +1,72 @@
+% Chapter 3 — Mathematical Derivation
+\section{Mathematical Derivation of the Reduced-Mass Model}
+
+\subsection{Notation and System Definition}
+For $m_1,m_2>0$, let $\vec r=\vec r_1-\vec r_2$, $\vec v=\vec v_1-\vec v_2$,
+$r=\lVert\vec r\rVert$, $M=m_1+m_2$, $\vec R=(m_1\vec r_1+m_2\vec r_2)/M$ and
+$\vec V=\dot{\vec R}$.
+
+\subsection{Newton's Second Law for Each Body}
+With $\vec F_{12}=-Gm_1m_2\vec r/r^3$ and $\vec F_{21}=-\vec F_{12}$,
+\begin{equation}
+  \ddot{\vec r}_1=-G\frac{m_2}{r^3}\vec r,\qquad
+  \ddot{\vec r}_2=+G\frac{m_1}{r^3}\vec r .
+  \label{eq:acc}
+\end{equation}
+
+\subsection{Equation of the Centre of Mass}
+Forming $m_1\ddot{\vec r}_1+m_2\ddot{\vec r}_2$ cancels the forces, so
+$M\ddot{\vec R}=\vec 0$ and $\vec R(t)=\vec R_0+\vec V_0t$; choosing the origin at $\vec R_0$
+gives $\vec R\equiv\vec 0$.
+
+\subsection{Equation for the Relative Vector}
+Subtracting the accelerations,
+\begin{equation}
+  \ddot{\vec r}=\ddot{\vec r}_1-\ddot{\vec r}_2
+  =-G\frac{m_2+m_1}{r^3}\vec r=-G\frac{M}{r^3}\vec r .
+  \label{eq:rel}
+\end{equation}
+
+\subsection{Derivation of the Reduced Mass}
+Multiplying \eqref{eq:rel} by $m_1m_2/M$ gives
+$-G(m_1m_2/M)M\vec r/r^3=-Gm_1m_2\vec r/r^3$, hence
+\begin{equation}
+  \boxed{\;\mu\equiv\frac{m_1m_2}{m_1+m_2}\;}\qquad\Longrightarrow\qquad
+  \mu\ddot{\vec r}=-G\frac{m_1m_2}{r^3}\vec r .
+  \label{eq:mu}
+\end{equation}
+This algebraic identity holds at every instant.
+
+\subsection{Properties of the Reduced Mass}
+Since $\mu^{-1}=m_1^{-1}+m_2^{-1}$ and $M>m_1,m_2$,
+$0<\mu<\min(m_1,m_2)\le M/2$. With $x=m_2/m_1$,
+\begin{equation}
+  \frac{\mu}{M}=\frac{x}{(1+x)^2},\qquad 0<\frac{\mu}{M}\le\frac14,
+\end{equation}
+with maximum $1/4$ only at equal masses ($\mu=m/2$); as $x\to0$, $\mu\to m_2$, and as
+$x\to\infty$, $\mu\to m_1$. For Earth--Moon, $\mu=\VMuEarthMoon$\,kg,
+$\mu/M=\VMuEarthMoonRatio$ and $\mu/m_2=\VMuOverMoon$.
+
+\subsection{Reconstruction of Individual Trajectories}
+Inverting gives $\vec r_1=\vec R+\frac{m_2}{M}\vec r$ and
+$\vec r_2=\vec R-\frac{m_1}{M}\vec r$, so $r_1/r_2=m_2/m_1$.
+
+\subsection{Conservation Proofs and Energy Decomposition}
+With $\dot{\vec r}=\vec v_1-\vec v_2$,
+$E=\tfrac12m_1v_1^2+\tfrac12m_2v_2^2-Gm_1m_2/r$ satisfies
+$\dot E=(Gm_1m_2/r^3)\vec r\cdot(\vec v_2-\vec v_1+\vec v_1-\vec v_2)=0$ and
+$\dot{\vec L}=\vec r\times\vec F_{12}=\vec 0$. Substitution yields
+\begin{equation}
+  E=\tfrac12MV^2+\tfrac12\mu v^2-\frac{Gm_1m_2}{r}=E_{\mathrm{cm}}+E_{\mathrm{rel}},\qquad
+  \vec L_{\mathrm{rel}}=\mu\,\vec r\times\vec v ,
+\end{equation}
+so for $\vec V_0=\vec 0$ both models share $E$ and $L_z$.
+
+\subsection{Dimensionless Form and Initial Conditions}
+In units $r_0$, $t_0=\sqrt{r_0^3/[G(m_1+m_2)]}$ and energy $Gm_1m_2/r_0$,
+\begin{equation}
+  \frac{d^2\vec\rho}{d\tau^2}=-\frac{\vec\rho}{\rho^3},\qquad
+  \vec\rho=\frac{\vec r}{r_0},\quad\tau=\frac{t}{t_0};
+\end{equation}
+the orbit depends only on $v/v_{\mathrm{circ}}(r_0)$ and launch angle. Classification uses
+$\epsilon r_0/[G(m_1+m_2)]$ with tolerance $10^{-10}$.

@@ -1,0 +1,61 @@
+% Chapter 8 — Discussion
+\section{Discussion}
+
+\subsection{Interpretation of the Reduction}
+The problem separates into free centre-of-mass motion and a relative problem with
+$\mu=m_1m_2/M$. The runs confirm $0<\mu\le M/4$: $\mu=m/2$ at equal masses, and $\mu$
+approaches the lighter body at extreme ratios. For Earth--Moon, $\mu=\VMuEarthMoon$\,kg,
+only \VMuEarthMoonRatioPct\ below the Moon's mass; Experiment~8 gives $0.9901$ at
+$10^{-2}$.
+
+\subsection{Origin of the Model Differences}
+The trajectories agree to $\VPosDiffElliptical$\,m (elliptical) and $\VPosDiffEarthMoon$\,m
+(Earth--Moon). The difference varies with solver and tolerance, shrinks under tighter
+tolerances and peaks near periapsis, so it measures conditioning, not the reduction.
+
+\subsection{Numerical Accuracy and Conservation}
+The slopes $\VOrderEuler$, $\VOrderVerlet$ and $\VOrderRKfour$ match orders 1, 2 and 4;
+Euler's sub-unity slope reflects secular drift. Verlet preserves $L_z$ to round-off and bounds
+energy error, while RK4 gives smaller position error but is not symplectic.
+
+\subsection{Limitations and Implications}
+The conservation experiments use one circular preset and fixed steps, so constants depend on
+that case while the ordering is robust; relativistic, tidal and three-body effects are
+excluded. For teaching, the comparison makes the theorem numerically measurable.
+
+% Chapter 9 — Conclusion
+\section{Conclusion and Future Work}
+
+\subsection{Summary of Findings}
+The reduction was verified against direct integration. Models agree to within
+$9\times10^{-3}$\,m in all presets; the force slope is $\VForceExponent$, and
+$\mu/M\le\VReducedGeneral$. RK4 gave the smallest error ($\VIntErrRKfour$\,m), Euler the
+largest, with measured orders $\VOrderEuler$, $\VOrderVerlet$ and $\VOrderRKfour$.
+
+\subsection{Achievement of Objectives}
+All five objectives were met: derivation, two cross-validated implementations, eight
+experiments, quantitative confirmation, and the ORBITLAB code, datasets and report.
+
+\subsection{Limitations}
+The scope is Newtonian, planar and non-relativistic; constants refer to the listed presets,
+steps and tolerances.
+
+\subsection{Future Work}
+Extensions include 3D orbits, post-Newtonian terms, higher-order symplectic schemes,
+adaptive close encounters, three-body dynamics and ephemeris comparison.
+
+% References
+{\fontsize{8.5}{10.5}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\bibitem{taylor2005} J. R. Taylor, \emph{Classical Mechanics}. Sausalito, CA, USA: University Science Books, 2005.
+\bibitem{goldstein2002} H. Goldstein, C. P. Poole, and J. L. Safko, \emph{Classical Mechanics}, 3rd ed. San Francisco, CA, USA: Addison-Wesley, 2002.
+\bibitem{marion2004} J. B. Marion and S. T. Thornton, \emph{Classical Dynamics of Particles and Systems}, 5th ed. Belmont, CA, USA: Thomson Brooks/Cole, 2004.
+\bibitem{newton1687} I. Newton, \emph{Philosophi\ae{} Naturalis Principia Mathematica}. London, UK: Joseph Streater, 1687.
+\bibitem{kepler1609} J. Kepler, \emph{Astronomia Nova}. Prague, Bohemia, 1609.
+\bibitem{hairer1993} E. Hairer, S. P. N\o{}rsett, and G. Wanner, \emph{Solving Ordinary Differential Equations I: Nonstiff Problems}, 2nd ed. Berlin, Germany: Springer, 1993.
+\bibitem{virtanen2020} P. Virtanen \emph{et al.}, ``SciPy 1.0: Fundamental algorithms for scientific computing in Python,'' \emph{Nature Methods}, vol. 17, pp. 261--272, Feb. 2020.
+\bibitem{fastapi} S. Ram\'irez, ``FastAPI: Modern, fast web framework for building APIs with Python,'' 2018. [Online]. Available: \url{https://fastapi.tiangolo.com}
+\end{thebibliography}
+\addcontentsline{toc}{section}{References}
+}

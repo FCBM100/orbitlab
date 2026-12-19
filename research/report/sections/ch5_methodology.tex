@@ -1,0 +1,47 @@
+% Chapter 5 — Computational Methodology
+\section{Computational Methodology}
+
+\subsection{Software Architecture}
+Python packages \texttt{physics}, \texttt{solvers} and \texttt{experiments} drive a FastAPI
+service and React client; the browser only renders Python-computed values.
+
+\subsection{Physics Engine}
+\texttt{physics.twobody} handles masses, forces, accelerations, kinematics, reconstruction and
+conservation; \texttt{physics.orbital} computes elements, period, speeds and class in SI units.
+
+\subsection{Numerical Integrators}
+For $\vec y=(\vec r_1,\vec v_1,\vec r_2,\vec v_2)$ we use Euler ($p=1$), velocity Verlet
+($p=2$, kick--drift--kick), RK4 ($p=4$) and SciPy's DOP853 ($p=8$,
+$\mathrm{rtol}=10^{-10}$, $\mathrm{atol}=10^{-12}$) as reference \cite{virtanen2020}; the
+reduced model integrates $\vec r$ with the same solver and step.
+
+\subsection{Simulation Driver and Sampling}
+\texttt{SimulationConfig} validates inputs and $N=\lceil T/\Delta t\rceil\le400\,000$;
+diagnostics use the full run, downsampled to 900 output points.
+
+\subsection{Two-Body and Reduced-Mass Models}
+The first driver integrates four coordinates, the second only $(\vec r,\vec v)$; comparison
+matches $\vec r_1-\vec r_2$ to $\vec r$ and records energy, momentum, class and runtime.
+
+\subsection{Model Comparison Module}
+\texttt{compare\_models} returns trajectories, per-sample differences and maximum, mean and
+final statistics; a formulation error would persist under step refinement.
+
+\subsection{Eight Controlled Experiments}
+The registry runs Chapter~6's experiments and returns a uniform table, series, metrics and
+interpretation payload to the API, tests and report generator.
+
+\subsection{HTTP API and Validation}
+FastAPI exposes health, constants, presets, calculator, simulations, comparison and
+experiments; Pydantic validates bounds, errors map to HTTP 404/422 \cite{fastapi}, and
+documentation is at \texttt{/docs}.
+
+\subsection{Interactive Front End}
+The React/TypeScript client (Vite, Tailwind, Plotly, KaTeX, Lucide) offers eight pages: Home,
+Theory, Calculator, Simulation Lab, Model Comparison, Experiments, Analysis and Documentation.
+It exports CSV, JSON, PNG and PDF and labels offline demo data when the API is unreachable.
+
+\subsection{Verification and Reproducibility}
+Pytest checks identities, convergence, conservation, collisions, model agreement, fits and all
+routes; \texttt{scripts/generate\_research\_data.py} regenerates every data file, figure, table
+and macro used here.
