@@ -1,0 +1,1664 @@
+تمام، هسه صار المطلوب واضح تماماً. نريد نحدد مواصفات ملف البحث PDF ومواصفات البرنامج بشكل منفصل ودقيق، حتى تعطيها إلى Claude Code وينفذ المشروع وفقها.
+
+وأهم شرطين نعتمدهم من البداية:
+
+- البحث العلمي بالكامل باللغة الإنجليزية.
+- البرنامج بالكامل باللغة الإنجليزية، بما في ذلك القوائم والأزرار والرسائل والرسوم البيانية والتوثيق.
+
+ما نريد أي نص عربي داخل ملف البحث أو واجهة البرنامج. أما شرحنا هنا فراح يبقى بالعربي حتى تكون كل التفاصيل مفهومة إلك.
+
+راح نقسم المواصفات إلى قسمين رئيسيين:
+
+القسم الأول: ملف البحث العلمي PDF
+
+Scientific Research Report
+
+Motion of Two Interacting Bodies: Analytical Reduction, Numerical Simulation, and Computational Verification of the Reduced Mass
+
+Chaotic Panel Flutter Optimization | PDF | Mathematical Optimization | Eigenvalues And Eigenvectors
+
+scribd.com (https://www.scribd.com/document/864883341/stanford-2023-gradient-based-optimization-of-chaotic-panel-flutter?utm_source=chatgpt.com)
+
+File format
+
+PDF
+
+Language
+
+English only
+
+Paper size
+
+A4
+
+Maximum font size
+
+14 pt
+
+1. التنسيق العام للبحث
+
+نريد ملفاً أكاديمياً، شكله مثل بحث علمي جامعي مرتب، وليس مثل عرض تقديمي أو ملزمة دراسية.
+
+هذه مواصفات التنسيق التي أريد اعتمادها:
+
+العنصر | المواصفات
+Paper Size | A4
+Page Orientation | Portrait
+Language | English
+Main Font | Times New Roman
+Body Text | 12 pt
+Main Headings | 14 pt, Bold
+Subheadings | 13 pt, Bold
+Sub-subheadings | 12 pt, Bold
+Figure Captions | 10 pt
+Table Captions | 10 pt
+Equations | 12 pt تقريباً
+Footnotes | 9–10 pt
+Line Spacing | 1.5
+Paragraph Alignment | Justified
+First-line Indent | 0.5 inch
+Margins | 2.5 cm on all sides
+Paragraph Spacing | 6 pt after paragraphs
+
+شرط حجم الخط: لا يُستخدم أي خط أكبر من 14 pt في كامل المستند، حتى في صفحة الغلاف والعناوين. لا نريد عنواناً بحجم 24 أو 30.
+
+الخطوط والألوان
+
+أريد:
+
+- النص الأساسي بالأسود.
+- العناوين بلون أسود أو أزرق داكن هادئ.
+- خلفية الصفحات بيضاء.
+- المعادلات واضحة ومنفصلة عن النص.
+- الجداول بسيطة ومنظمة.
+- الرسوم البيانية بألوان علمية متناسقة.
+- عدم استخدام خلفيات ملونة للصفحات أو زخارف غير ضرورية.
+
+ترقيم الصفحات
+
+- صفحات المقدمة والفهرس يمكن ترقيمها بالأرقام الرومانية الصغيرة: i, ii, iii.
+- يبدأ الترقيم العادي 1, 2, 3 من Introduction.
+- رقم الصفحة يكون أسفل الصفحة.
+- ترويسة الصفحة يمكن أن تحتوي على عنوان مختصر للبحث.
+
+2. أقسام ملف البحث بالترتيب
+
+هذا هو الهيكل الكامل الذي أريده داخل PDF.
+
+القسم A — Cover Page
+
+صفحة الغلاف — الصفحة الأولى
+
+تحتوي على:
+
+1. اسم الجامعة: University of Baghdad.
+2. اسم الكلية: College of Science.
+3. اسم القسم: Department of Physics.
+4. عنوان البحث الكامل.
+5. إعداد الطالب: Student Name.
+6. اسم المشرف: Supervisor Name.
+7. المرحلة الدراسية: First Year.
+8. العام الدراسي: Academic Year.
+9. تاريخ التسليم: Submission Date.
+
+تكون صفحة الغلاف نظيفة واحترافية، بدون صور ضخمة أو زخارف. يمكن وضع رسم علمي صغير لجسمين متفاعلين.
+
+مهم: لا يختلق Claude Code أسماء الطالب أو المشرف أو تفاصيل الجامعة غير المؤكدة؛ يضع حقولاً قابلة للتعديل.
+
+القسم B — Abstract
+
+الملخص العلمي
+
+هذا ملخص البحث، ويكون تقريباً 150–250 كلمة.
+
+يجب أن يوضح:
+
+- ما مشكلة الجسمين؟
+- ما مفهوم الكتلة المختزلة؟
+- ما الهدف من المشروع؟
+- ما الطريقة الرياضية والحاسوبية المستخدمة؟
+- ما النماذج التي تمت مقارنتها؟
+- ما النتائج التي تم الحصول عليها فعلياً؟
+
+لا نكتب النتائج مسبقاً قبل تشغيل البرنامج والتجارب.
+
+بعد الملخص نضع:
+
+Keywords: Two-Body Problem, Reduced Mass, Newtonian Mechanics, Center of Mass, Numerical Simulation, Orbital Motion, Computational Physics.
+
+القسم C — Table of Contents
+
+فهرس المحتويات
+
+يحتوي على أسماء الفصول والأقسام وأرقام صفحاتها.
+
+يجب إنشاؤه تلقائياً حتى تتحدث أرقام الصفحات عند تعديل البحث.
+
+القسم D — List of Figures
+
+قائمة بجميع الرسوم المستخدمة، مثل:
+
+- Figure 1. Two-body gravitational system.
+- Figure 2. Center-of-mass coordinate system.
+- Figure 3. Relative-motion representation.
+- Figure 4. Circular orbital trajectory.
+- Figure 5. Elliptical orbital trajectory.
+- Figure 6. Two-body and reduced-mass comparison.
+
+القسم E — List of Tables
+
+قائمة بجميع الجداول، مثل:
+
+- Table 1. Physical parameters and SI units.
+- Table 2. Initial simulation conditions.
+- Table 3. Reduced-mass calculation results.
+- Table 4. Numerical integrator comparison.
+- Table 5. Energy conservation results.
+
+القسم F — Nomenclature and Symbols
+
+هذا القسم مهم لأن البحث يحتوي على رموز رياضية كثيرة.
+
+يشرح جميع الرموز قبل الدخول بالاشتقاقات.
+
+Symbol | Description | SI Unit
+m_1 | Mass of body 1 | kg
+m_2 | Mass of body 2 | kg
+M | Total mass | kg
+\mu | Reduced mass | kg
+\vec r_1 | Position of body 1 | m
+\vec r_2 | Position of body 2 | m
+\vec R | Center-of-mass position | m
+\vec r | Relative position | m
+\vec v | Relative velocity | m/s
+G | Gravitational constant | m³ kg⁻¹ s⁻²
+F | Gravitational force magnitude | N
+E | Mechanical energy | J
+\vec L | Angular momentum | kg m²/s
+t | Time | s
+
+ويجب استعمال الرموز نفسها في كل البحث والبرنامج والرسوم، حتى لا يحدث خلط بينها.
+
+القسم G — Chapter 1: Introduction
+
+هذا الفصل يشرح موضوع البحث ولماذا ندرسه.
+
+يتكون من:
+
+1.1 Background
+
+مقدمة عن الحركة الميكانيكية والقوى المتبادلة بين الأجسام.
+
+1.2 The Classical Two-Body Problem
+
+شرح مشكلة الجسمين وأهميتها في الميكانيك الكلاسيكي.
+
+1.3 Research Problem
+
+شرح المشكلة التي نحاول حلها: دراسة نظام جسمين متفاعلين، ثم إعادة صياغة الحركة النسبية باستخدام الكتلة المختزلة.
+
+1.4 Research Objectives
+
+أهداف البحث:
+
+1. Develop the mathematical model of a Newtonian two-body system.
+2. Derive the center-of-mass and relative-motion equations.
+3. Derive and calculate the reduced mass.
+4. Implement numerical simulations for both models.
+5. Compare their relative trajectories.
+6. Evaluate energy and angular-momentum conservation.
+7. Investigate numerical accuracy through computational experiments.
+
+1.5 Research Questions
+
+الأسئلة العلمية التي يحاول البحث الإجابة عنها:
+
+- How can the two-body problem be reduced to an equivalent one-body problem?
+- How does reduced mass depend on the masses of the two bodies?
+- Do both computational models produce the same relative trajectory?
+- How do numerical integration methods affect accuracy?
+- How well are energy and angular momentum conserved numerically?
+
+1.6 Scope and Limitations
+
+تحديد حدود البحث: الجاذبية النيوتونية، جسمان، نظام معزول، ومحاكاة ثنائية الأبعاد في الإصدار الأساسي.
+
+القسم H — Chapter 2: Theoretical Background
+
+هذا الفصل يشرح الأساس الفيزيائي قبل الاشتقاق.
+
+الأقسام:
+
+2.1 Newton's First Law
+
+قانون نيوتن الأول وعلاقته بالإطار القصوري.
+
+2.2 Newton's Second Law
+
+\vec F=m\vec a
+
+2.3 Newton's Third Law
+
+\vec F_{12}=-\vec F_{21}
+
+2.4 Newton's Law of Universal Gravitation
+
+F=G\frac{m_1m_2}{r^2}
+
+2.5 Vector Representation of Motion
+
+شرح المتجهات والموقع والسرعة والتسارع.
+
+2.6 Center of Mass
+
+شرح مركز الكتلة وقانونه.
+
+2.7 Relative Motion
+
+شرح الحركة النسبية ومتجه الإزاحة بين الجسمين.
+
+كل قسم يحتوي تعريفاً، وتفسيراً فيزيائياً، ومعادلات، ومثالاً عندما يكون ذلك مفيداً.
+
+القسم I — Chapter 3: Mathematical Derivation
+
+هذا أهم فصل نظري في البحث.
+
+نريد اشتقاقاً رياضياً حقيقياً، وليس مجرد وضع المعادلة النهائية.
+
+3.1 Formulation of the Two-Body System
+
+تعريف الجسمين ومواقعهما وقوى التفاعل.
+
+3.2 Equations of Motion
+
+اشتقاق:
+
+m_1\ddot{\vec r}_1
+=
+-Gm_1m_2
+\frac{\vec r_1-\vec r_2}
+{|\vec r_1-\vec r_2|^3}
+
+m_2\ddot{\vec r}_2
+=
+Gm_1m_2
+\frac{\vec r_1-\vec r_2}
+{|\vec r_1-\vec r_2|^3}
+
+3.3 Center-of-Mass Transformation
+
+اشتقاق معادلة مركز الكتلة:
+
+\vec R=
+\frac{m_1\vec r_1+m_2\vec r_2}
+{m_1+m_2}
+
+3.4 Relative Coordinate Transformation
+
+تعريف:
+
+\vec r=\vec r_1-\vec r_2
+
+3.5 Derivation of Reduced Mass
+
+اشتقاق الكتلة المختزلة:
+
+\boxed{\mu=\frac{m_1m_2}{m_1+m_2}}
+
+3.6 Reduced-Mass Equation of Motion
+
+اشتقاق:
+
+\boxed{
+\mu\ddot{\vec r}
+=
+-\frac{Gm_1m_2}{r^3}\vec r
+}
+
+3.7 Equivalent One-Body Representation
+
+شرح معنى تمثيل الحركة النسبية بجسيم افتراضي واحد.
+
+3.8 Reconstruction of the Original Positions
+
+شرح كيفية استعادة موقعي الجسمين من مركز الكتلة والحركة النسبية:
+
+\vec r_1=
+\vec R+\frac{m_2}{M}\vec r
+
+\vec r_2=
+\vec R-\frac{m_1}{M}\vec r
+
+3.9 Conservation Laws
+
+شرح حفظ الطاقة والزخم الخطي والزخم الزاوي.
+
+القسم J — Chapter 4: Orbital Mechanics
+
+هذا الفصل يشرح أشكال الحركة التي يمكن أن ينتجها النظام.
+
+الأقسام:
+
+- 4.1 Relative Orbital Motion
+- 4.2 Circular Orbits
+- 4.3 Elliptical Orbits
+- 4.4 Parabolic Trajectories
+- 4.5 Hyperbolic Trajectories
+- 4.6 Initial Conditions and Orbital Classification
+
+يجب أن يوضح البحث علاقة الطاقة المدارية النوعية:
+
+\epsilon=\frac{v^2}{2}-\frac{G(m_1+m_2)}{r}
+
+بتصنيف المدارات، مع توضيح أن اتجاه السرعة والعزم الزاوي مهمان أيضاً لتحديد المدار.
+
+القسم K — Chapter 5: Computational Methodology
+
+هنا نشرح كيف حولنا النظرية إلى برنامج.
+
+الأقسام:
+
+- 5.1 Computational Approach
+- 5.2 Software Architecture
+- 5.3 Programming Environment
+- 5.4 Numerical Integration
+- 5.5 Initial Conditions
+- 5.6 Simulation Procedure
+- 5.7 Two-Body Model Implementation
+- 5.8 Reduced-Mass Model Implementation
+- 5.9 Model Comparison Procedure
+- 5.10 Numerical Error Measurement
+
+نشرح طرق الحل المستخدمة مثل Euler وRK4 وDOP853 وVelocity Verlet، مع توضيح وظيفة كل طريقة وحدودها.
+
+القسم L — Chapter 6: Experimental Design
+
+هذا الفصل يشرح التجارب التي سنجريها.
+
+كل تجربة تتضمن:
+
+- Objective.
+- Research Question.
+- Hypothesis.
+- Independent Variable.
+- Controlled Variables.
+- Procedure.
+- Measured Quantities.
+- Expected Physical Behavior.
+
+التجارب الأساسية:
+
+1. Reduced Mass versus Mass Ratio.
+2. Gravitational Force versus Separation.
+3. Initial Velocity and Orbital Shape.
+4. Energy Conservation.
+5. Angular Momentum Conservation.
+6. Numerical Integrator Comparison.
+7. Time-Step Sensitivity.
+8. Extreme Mass-Ratio Analysis.
+
+القسم M — Chapter 7: Results
+
+هذا الفصل يحتوي النتائج الفعلية التي أنتجها البرنامج.
+
+يجب أن يحتوي على:
+
+- نتائج الكتلة المختزلة.
+- نتائج قوة الجاذبية.
+- المدارات المحسوبة.
+- مقارنة النموذجين.
+- جداول الطاقة.
+- جداول الزخم الزاوي.
+- أخطاء الحل العددي.
+- رسوم مقارنة الطرق العددية.
+
+كل رسم أو جدول يحمل رقماً وعنواناً ووحدة قياس، ويشار إليه داخل النص.
+
+ممنوع اختلاق نتائج أو وضع صور توضيحية على أنها بيانات تجريبية.
+
+القسم N — Chapter 8: Discussion
+
+هنا لا نعيد عرض الأرقام فقط، بل نفسرها.
+
+مثلاً:
+
+- لماذا كانت الحركة النسبية متطابقة بين النموذجين؟
+- كيف أثرت نسبة الكتل؟
+- ما سبب تغير شكل المدار؟
+- لماذا ظهر انحراف بسيط بالطاقة؟
+- أي طريقة عددية أدت أداء أفضل في ظروف التجارب؟
+- ما حدود دقة المحاكاة؟
+
+يجب التفريق بين النتيجة التي حصلنا عليها فعلاً والتفسير النظري المتوقع.
+
+القسم O — Chapter 9: Conclusion and Future Work
+
+9.1 Conclusion
+
+ملخص ما تم إنجازه وما أجابت عنه الدراسة.
+
+9.2 Main Findings
+
+أهم النتائج التي أظهرتها الحسابات والتجارب.
+
+9.3 Limitations
+
+الحدود الفيزيائية والحسابية للمشروع.
+
+9.4 Future Work
+
+التطويرات الممكنة لاحقاً، مثل توسيع النموذج إلى ثلاثة أبعاد أو دراسة تصحيحات فيزيائية أخرى، دون الادعاء بأن هذه الأمور منفذة في النسخة الحالية.
+
+القسم P — References
+
+كل المراجع باللغة الإنجليزية.
+
+نعتمد أسلوب توثيق مرقماً ومتسقاً، مثلاً IEEE numeric style.
+
+يجب أن تشمل المصادر:
+
+- كتب الميكانيك الكلاسيكي.
+- كتب الميكانيك التحليلي.
+- كتب الطرق العددية.
+- المراجع الرسمية لمكتبات SciPy وNumPy عند توثيق التنفيذ.
+
+يجب أن تكون المراجع حقيقية وقابلة للتحقق، وألا يخترع Claude Code أسماء كتب أو مؤلفين أو أرقام صفحات.
+
+القسم Q — Appendices
+
+الملاحق في نهاية البحث:
+
+- Appendix A: Full Mathematical Derivations.
+- Appendix B: Numerical Algorithms.
+- Appendix C: Additional Simulation Results.
+- Appendix D: Sample Input Parameters.
+- Appendix E: Software Verification Tests.
+
+الكود الكامل لا يحتاج أن نضعه كله داخل متن البحث؛ يمكن إرفاق الأجزاء الأساسية والمستودع البرمجي الكامل منفصلاً.
+
+3. طول ملف البحث وتنظيم الصفحات
+
+أقترح أن يكون البحث بحدود 20–30 صفحة تقريباً دون الملاحق، حسب مقدار الاشتقاقات والنتائج الفعلية.
+
+هذا ليس شرطاً علمياً جامداً؛ الأهم أن يكون البحث مكتملاً دون حشو.
+
+القسم | عدد الصفحات التقريبي
+Cover Page | 1
+Abstract | 1
+Contents and Lists | 2–3
+Nomenclature | 1
+Chapter 1 | 2
+Chapter 2 | 3
+Chapter 3 | 4–5
+Chapter 4 | 2
+Chapter 5 | 2–3
+Chapter 6 | 2–3
+Chapter 7 | 3–4
+Chapter 8 | 2
+Chapter 9 | 1
+References | 1–2
+Appendices | حسب الحاجة
+
+الأرقام تقديرية؛ لا نريد حشو الصفحات فقط للوصول إلى عدد محدد.
+
+4. قواعد كتابة المعادلات والرسوم والجداول
+
+هذه التفاصيل يجب تثبيتها داخل الوثيقة:
+
+المعادلات:
+
+- كل معادلة رئيسية تكون في سطر مستقل.
+- توضع في منتصف الصفحة.
+- ترقّم مثل (3.1)، (3.2)، حسب الفصل.
+- تشرح الرموز بعد ظهور المعادلة.
+- تذكر الوحدات في المواضع المناسبة.
+
+الرسوم:
+
+- تكون واضحة وبدقة مناسبة للطباعة.
+- تستخدم وحدات المحاور.
+- ترقيم Figure 1, Figure 2...
+- يوضع وصف الرسم أسفله.
+- تذكر الرسوم داخل نص البحث.
+
+الجداول:
+
+- كل جدول له رقم وعنوان.
+- تستخدم وحدات القياس في رأس العمود.
+- توضع الملاحظات أسفل الجدول عند الحاجة.
+- لا يُترك الجدول بلا تفسير داخل البحث.
+
+اللغة:
+
+- English academic writing.
+- استخدام مصطلحات فيزيائية موحدة.
+- تجنب التعبيرات العامية.
+- تجنب الادعاءات غير المثبتة.
+- لا نستخدم صياغة توحي باكتشاف قانون جديد.
+
+5. الملفات النهائية المطلوبة للبحث
+
+لا أريد Claude Code أن يسلّمنا PDF فقط.
+
+المطلوب:
+
+1. ORBITLAB_Research_Report.pdf — ملف PDF النهائي.
+2. ORBITLAB_Research_Report.docx أو ملفات مصدر LaTeX — حتى نقدر نعدّل البحث.
+3. مجلد figures/ — جميع رسوم البحث.
+4. references.bib إذا استُخدم LaTeX/BibTeX.
+5. research_data/ — البيانات الرقمية المستخدمة في الجداول والرسوم.
+
+أفضل أن يستخدم Claude Code LaTeX لإنتاج البحث العلمي؛ لأنه مناسب جداً للمعادلات الفيزيائية وترقيمها وتنسيق المراجع، مع الالتزام بأحجام الخط المذكورة. ويمكنه أيضاً استخدام DOCX إذا كان هذا أسهل لإجراء التعديلات لاحقاً.
+
+القسم الثاني: البرنامج ORBITLAB
+
+Interactive Physics Software
+
+المخرج الثاني
+
+Satellite Orbit Simulator – Satellite Orbit Simulator – A Tool for Learning Orbital Mechanics and Space Mission Design
+
+sos-orbital-mechanics.com (https://sos-orbital-mechanics.com/?utm_source=chatgpt.com)
+
+ORBITLAB
+
+Computational Two-Body Physics Laboratory
+
+Interface Language
+
+English only
+
+Application Type
+
+Web Application
+
+Frontend
+
+React + TypeScript
+
+Physics Engine
+
+Python
+
+البرنامج هو مختبر افتراضي يستطيع المستخدم من خلاله إدخال بيانات جسمين، ومحاكاة حركتهما، وحساب الكتلة المختزلة، ومقارنة النموذجين، وإجراء تجارب فيزيائية.
+
+والفرق بينه وبين البحث هو:
+
+- البحث يشرح النظرية ويعرض الاشتقاقات والنتائج.
+- البرنامج ينفذ المعادلات ويتيح للمستخدم إجراء الحسابات والتجارب بنفسه.
+
+1. لغة البرنامج
+
+هذه نقطة إلزامية.
+
+يجب أن تكون جميع عناصر البرنامج باللغة الإنجليزية، دون أي استثناء.
+
+يشمل ذلك:
+
+العنصر | اللغة
+Navigation Menu | English
+Page Titles | English
+Buttons | English
+Input Labels | English
+Error Messages | English
+Success Messages | English
+Charts | English
+Axis Labels | English
+Tooltips | English
+Scientific Explanations | English
+Exported Reports | English
+Documentation | English
+README | English
+Code Comments | English
+
+أمثلة على الكلمات التي نريد ظهورها في الواجهة:
+
+Simulation Lab
+
+Reduced Mass Calculator
+
+Two-Body Model
+
+Relative Motion
+
+Center of Mass
+
+Run Simulation
+
+Pause
+
+Reset
+
+Compare Models
+
+Energy Conservation
+
+Angular Momentum
+
+لا نريد ترجمة عربية داخل الواجهة، ولا نريد دعماً للكتابة من اليمين إلى اليسار في النسخة الأساسية.
+
+2. التصميم العام للبرنامج
+
+أريد واجهة احترافية مستوحاة من برامج المحاكاة العلمية والمختبرات الفيزيائية.
+
+Orbit Codex Tracks Flight of Artemis II in CesiumJS – Cesium
+
+OrbitTrack — Real-Time Satellite Mission Control Dashboard by Scorpion on Dribbble
+
+“Gémeos” espaciais digitais podem ajudar a Força Espacial dos EUA a prevenir desastres com satélites - Ciência - SAPO Tek
+
+الهوية البصرية
+
+التصميم المقترح:
+
+- خلفية داكنة باللون الأزرق الليلي أو الرمادي الداكن.
+- خلفيات فرعية بلون مختلف قليلاً لتوضيح أقسام الصفحة.
+- لون سماوي أو أزرق للمعلومات العلمية.
+- لون مميز للجسم الأول.
+- لون مختلف للجسم الثاني.
+- لون ثالث لمركز الكتلة أو الجسيم الافتراضي.
+- رسوم بيانية واضحة.
+- خطوط حديثة وسهلة القراءة.
+
+لا أريد كثرة المؤثرات أو الأنيميشن الذي يستهلك موارد الجهاز.
+
+نريد تصميماً علمياً، أنيقاً، وعملياً.
+
+تخطيط الموقع
+
+يحتوي الموقع على شريط تنقل رئيسي:
+
+ORBITLAB
+
+ENGLISH
+
+Home
+
+Theory
+
+Calculator
+
+Simulation Lab
+
+Model Comparison
+
+Experiments
+
+Analysis
+
+Documentation
+
+هذه الأقسام هي أساس البرنامج، وكل واحد له وظيفة محددة.
+
+3. الصفحة الرئيسية — Home
+
+AstroGrid - Explore the entire universe in your browser, in real 3D | Product Hunt Launch Dashboard
+
+hunted.space (https://hunted.space/dashboard/astrogrid?utm_source=chatgpt.com)
+
+هذه أول صفحة يشاهدها المستخدم عند الدخول.
+
+أريد أن تحتوي على:
+
+A. Header
+
+يتضمن شعار ORBITLAB وروابط التنقل.
+
+B. Hero Section
+
+تحتوي على:
+
+- ORBITLAB.
+- عنوان مختصر للمختبر.
+- وصف علمي للمشروع.
+- رسم توضيحي متحرك أو مشهد مداري حقيقي.
+- زر Enter Laboratory.
+- زر Explore Theory.
+
+C. Project Overview
+
+شرح مختصر لمشكلة الجسمين والكتلة المختزلة.
+
+D. Core Features
+
+بطاقات توضح الوظائف الرئيسية:
+
+- Two-Body Simulation.
+- Reduced Mass Calculator.
+- Model Comparison.
+- Scientific Experiments.
+- Numerical Analysis.
+
+E. Scientific Objective
+
+توضيح أن هدف المختبر هو دراسة الحركة النسبية والتحقق الحاسوبي من نموذج الكتلة المختزلة.
+
+لا نحتاج تسجيل حساب أو نظام مستخدمين في الإصدار الأول.
+
+4. صفحة النظرية — Theory
+
+Central Force Motion - BinaryVisual | Classical Mechanics
+
+binaryvisual.com (https://www.binaryvisual.com/physics/classical-mechanics/central-force-motion?utm_source=chatgpt.com)
+
+هذه الصفحة هي المرجع التعليمي الموجود داخل البرنامج.
+
+يجب أن تتوافق مع النظرية التي شرحناها في ملف PDF.
+
+تقسم إلى:
+
+القسم | محتواه
+Newton's Laws | قوانين نيوتن
+Universal Gravitation | الجذب العام
+Two-Body Problem | مشكلة الجسمين
+Center of Mass | مركز الكتلة
+Relative Motion | الحركة النسبية
+Reduced Mass | الكتلة المختزلة
+Mathematical Derivation | الاشتقاق
+Orbital Mechanics | الحركة المدارية
+Conservation Laws | قوانين الحفظ
+
+داخل كل موضوع يجب توفير:
+
+1. عنوان الموضوع.
+2. تعريف علمي باللغة الإنجليزية.
+3. المعادلات المرتبطة به.
+4. شرح رموز المعادلات.
+5. تفسير فيزيائي.
+6. رسم توضيحي عند الحاجة.
+7. مثال حسابي بسيط.
+
+يجب أن تكون المعادلات معروضة بصورة صحيحة باستخدام محرّك مناسب لعرض الرياضيات مثل KaTeX أو MathJax.
+
+5. حاسبة الكتلة المختزلة — Reduced Mass Calculator
+
+Reduced Mass Interactive Calculator | FIRGELLI
+
+firgelliauto.com (https://www.firgelliauto.com/en-fr/blogs/engineering-calculators/reduced-mass-calculator?utm_source=chatgpt.com)
+
+هذه الصفحة تكون مسؤولة عن الحسابات المباشرة.
+
+المدخلات
+
+- Mass of Body 1
+- Mass of Body 2
+- Mass Unit
+
+يستطيع المستخدم إدخال الكتل بوحدات مناسبة مثل:
+
+- kg
+- g
+- Earth Mass
+- Solar Mass
+
+إذا أضفنا الوحدات الفلكية، يجب تحويلها داخلياً إلى وحدات SI قبل الحساب.
+
+المعالجة
+
+يحسب البرنامج:
+
+\mu=\frac{m_1m_2}{m_1+m_2}
+
+ويحسب أيضاً:
+
+M=m_1+m_2
+
+النتائج
+
+تعرض الشاشة:
+
+- Body 1 Mass.
+- Body 2 Mass.
+- Total Mass.
+- Reduced Mass.
+- Reduced-to-Total Mass Ratio.
+
+Mathematical Steps
+
+أريد أن يستطيع المستخدم فتح قسم يعرض التعويض خطوة بخطوة.
+
+مثلاً:
+
+Step 1: Identify the input masses
+
+Step 2: Apply the reduced mass formula
+
+Step 3: Substitute the numerical values
+
+Step 4: Calculate the result
+
+Step 5: Display the result with its unit
+
+كذلك أريد رسماً بسيطاً يوضح كتلة الجسم الأول والثاني والكتلة المختزلة.
+
+أزرار الصفحة
+
+- Calculate
+- Reset
+- Copy Result
+- Export Calculation
+
+ويجب أن تكون جميعها فعالة.
+
+6. مختبر المحاكاة — Simulation Lab
+
+Interactive Solar System Simulation - Astronomy & Physics Lab
+
+bionichaos.com (https://bionichaos.com/solarsim/?utm_source=chatgpt.com)
+
+هذه أهم صفحة في البرنامج كله.
+
+من خلالها يستطيع المستخدم بناء نظامه الفيزيائي وتشغيله.
+
+أقسمها إلى أربع مناطق.
+
+A. Simulation Configuration
+
+هذه المنطقة خاصة بإدخال الشروط الابتدائية.
+
+1. Mass Parameters
+
+- Mass 1.
+- Mass 2.
+
+2. Initial Positions
+
+- Body 1: X Position.
+- Body 1: Y Position.
+- Body 2: X Position.
+- Body 2: Y Position.
+
+3. Initial Velocities
+
+- Body 1: X Velocity.
+- Body 1: Y Velocity.
+- Body 2: X Velocity.
+- Body 2: Y Velocity.
+
+4. Simulation Settings
+
+- Total Simulation Time.
+- Time Step.
+- Numerical Solver.
+- Relative and Absolute Tolerances عند استخدام الحلول التكيفية.
+
+5. Physics Settings
+
+- Gravitational Constant.
+- SI Unit System.
+- Two-Dimensional Simulation.
+
+يجب أن تكون قيمة G الافتراضية هي القيمة العلمية المعتمدة، مع إمكانية تغييرها عند الحاجة للتجارب.
+
+B. Simulation Visualization
+
+Przeczytaj - Ilustracja położenia środka masy na wybranych przykładach - zpe.gov.pl
+
+zpe.gov.pl (https://zpe.gov.pl/a/przeczytaj/D16XFAazL?utm_source=chatgpt.com)
+
+هذه المنطقة التي تعرض الحركة.
+
+يجب أن تظهر:
+
+- Body 1.
+- Body 2.
+- Center of Mass.
+- Body 1 Trajectory.
+- Body 2 Trajectory.
+
+ويمكن إضافة:
+
+- Velocity Vectors.
+- Force Vectors.
+- Position Coordinates.
+- Distance Line.
+
+C. Simulation Controls
+
+أزرار التحكم:
+
+Button | الوظيفة
+Start | تشغيل المحاكاة
+Pause | إيقاف مؤقت
+Resume | متابعة
+Reset | إعادة الحالة الابتدائية
+Restart | إعادة تشغيل المحاكاة
+Clear | مسح النتائج
+
+بالإضافة إلى:
+
+- Simulation Speed.
+- Zoom In.
+- Zoom Out.
+- Show/Hide Trajectories.
+- Show/Hide Vectors.
+
+D. Live Physics Data
+
+تعرض القيم أثناء التشغيل:
+
+- Simulation Time.
+- Separation Distance.
+- Relative Velocity.
+- Gravitational Force.
+- Body 1 Position.
+- Body 2 Position.
+- Center of Mass.
+- Relative Energy.
+- Angular Momentum.
+
+كل هذه الأرقام يجب أن تُحسب من المحرك الفيزيائي الفعلي.
+
+لا يجوز وضع أرقام ثابتة على الشاشة فقط حتى يبدو الموقع حياً.
+
+7. مكتبة الحالات الجاهزة — Preset Library
+
+أريد إضافة حالات جاهزة حتى يستطيع المستخدم تشغيل المحاكاة دون الحاجة إلى إدخال كل المعلومات بنفسه.
+
+الخيارات المقترحة:
+
+Preset | الهدف
+Circular Orbit | مشاهدة مدار دائري
+Elliptical Orbit | مشاهدة مدار إهليلجي
+Parabolic Trajectory | دراسة المسار المكافئ
+Hyperbolic Trajectory | دراسة المسار الزائدي
+Equal Mass System | كتلتان متساويتان
+Unequal Mass System | كتلتان مختلفتان
+Extreme Mass Ratio | فرق كبير بين الكتلتين
+
+كل Preset يجب أن يحتوي على:
+
+- كتل محددة.
+- مواقع ابتدائية محددة.
+- سرعات ابتدائية محسوبة.
+- إعدادات زمنية مناسبة.
+- وصف إنجليزي يشرح الحالة.
+
+يجب اختبار الحالات الجاهزة قبل إضافتها، والتأكد من أنها تنتج السلوك الفيزيائي الموصوف.
+
+8. صفحة مقارنة النموذجين — Model Comparison
+
+Building Two-Body Orbits From Scratch • orbitr
+
+orbit-r.com (https://orbit-r.com/articles/building-two-body-orbits.html?utm_source=chatgpt.com)
+
+هذه الصفحة هي الدليل العملي الأساسي على موضوع البحث.
+
+نريد تشغيل نموذجين باستخدام نفس النظام والشروط الابتدائية النسبية.
+
+النموذج الأول: Two-Body Model
+
+يحسب مواقع الجسمين وسرعاتهما وتسارعهما.
+
+النموذج الثاني: Reduced-Mass Model
+
+يحسب الحركة النسبية باستخدام:
+
+\mu\ddot{\vec r}
+=
+-\frac{Gm_1m_2}{r^3}\vec r
+
+ماذا يعرض البرنامج؟
+
+1. Original Relative Trajectory
+
+يحسب متجه:
+
+\vec r_{\text{original}}
+=
+\vec r_1-\vec r_2
+
+2. Reduced-Mass Trajectory
+
+يحسب متجه الحركة النسبية للجسيم الافتراضي.
+
+3. Position Difference
+
+\Delta r(t)=
+\left|
+\vec r_{\text{original}}(t)
+-
+\vec r_{\text{reduced}}(t)
+\right|
+
+4. Velocity Difference
+
+\Delta v(t)=
+\left|
+\vec v_{\text{original}}(t)
+-
+\vec v_{\text{reduced}}(t)
+\right|
+
+5. Error Statistics
+
+يعرض:
+
+- Maximum Position Difference.
+- Mean Position Difference.
+- Maximum Velocity Difference.
+- Final Position Difference.
+
+ويجب أن يوحد البرنامج نقاط المقارنة زمنياً، باستخدام الاستيفاء (Interpolation) عند اختلاف نقاط الحل العددي.
+
+كما يجب توضيح أن الفروقات العددية لا تعني أن النموذجين مختلفان فيزيائياً؛ بل نقيس دقة التنفيذ العددي.
+
+9. صفحة التجارب — Experiments Lab
+
+Slingshot Aerospace Launches Educational Space Simulation Tool
+
+businesswire.com (https://www.businesswire.com/news/home/20210929005176/en/Slingshot-Aerospace-Launches-Educational-Space-Simulation-Tool?utm_source=chatgpt.com)
+
+هذه الصفحة تحتوي على التجارب الثماني التي حددناها في البحث.
+
+كل تجربة لها صفحة أو بطاقة خاصة.
+
+مثلاً:
+
+Experiment 01 — Reduced Mass and Mass Ratio
+
+تعرض:
+
+- Objective.
+- Description.
+- Parameters.
+- Run Experiment.
+- Results.
+- Graph.
+- Interpretation.
+
+المستخدم يغير نسبة الكتل ويشاهد تأثيرها على الكتلة المختزلة.
+
+Experiment 02 — Gravitational Force and Separation
+
+يغير المسافة ويراقب القوة.
+
+Experiment 03 — Initial Velocity and Orbital Shape
+
+يغير السرعة النسبية ويشاهد شكل المدار.
+
+Experiment 04 — Energy Conservation
+
+يشاهد تغير الطاقة خلال الزمن.
+
+Experiment 05 — Angular Momentum Conservation
+
+يراقب الزخم الزاوي.
+
+Experiment 06 — Numerical Integrator Comparison
+
+يقارن الطرق العددية.
+
+Experiment 07 — Time-Step Sensitivity
+
+يقارن نتائج خطوات الزمن المختلفة.
+
+Experiment 08 — Extreme Mass Ratio
+
+يغيّر نسبة الكتلتين ويدرس سلوك الكتلة المختزلة وحركة الأجسام.
+
+كل تجربة يجب أن تنفذ الحساب فعلياً. لا نريد صفحات تشرح التجربة فقط.
+
+10. صفحة التحليل — Analysis Dashboard
+
+Introduction | Sedaro Docs
+
+docs.sedaro.com (https://docs.sedaro.com/?utm_source=chatgpt.com)
+
+هذه الصفحة تجمع أهم النتائج في مكان واحد.
+
+يجب أن تحتوي على:
+
+Energy Analysis
+
+رسم الطاقة مقابل الزمن.
+
+E(t)=
+\frac12\mu v^2-
+\frac{Gm_1m_2}{r}
+
+Angular Momentum Analysis
+
+رسم الزخم الزاوي مقابل الزمن.
+
+L_z=\mu(xv_y-yv_x)
+
+Numerical Error Analysis
+
+تحليل الخطأ العددي بمرور الزمن.
+
+Integrator Comparison
+
+مقارنة طرق الحل العددي.
+
+Mass Ratio Analysis
+
+تحليل العلاقة بين نسبة الكتلتين والكتلة المختزلة.
+
+Orbital Parameters
+
+عرض القيم الفيزيائية المحسوبة مثل:
+
+- Semi-Major Axis.
+- Eccentricity.
+- Specific Orbital Energy.
+- Specific Angular Momentum.
+
+يتم عرض هذه القيم عندما تكون شروط النظام تسمح بحسابها، ويجب أن تكون التعريفات والوحدات واضحة.
+
+11. الرسوم البيانية المطلوبة داخل البرنامج
+
+هذه قائمة الرسوم الأساسية التي يجب تنفيذها:
+
+الرسم | ماذا يوضح؟
+Orbital Trajectory | حركة الجسمين
+Relative Trajectory | الحركة النسبية
+Reduced-Mass Comparison | مقارنة المسارين
+Position Error | اختلاف الموقع
+Velocity Error | اختلاف السرعة
+Energy vs Time | حفظ الطاقة
+Angular Momentum vs Time | حفظ الزخم الزاوي
+Force vs Distance | علاقة القوة بالمسافة
+Reduced Mass vs Mass Ratio | تأثير نسبة الكتل
+Error vs Time Step | دقة الحساب
+Integrator Performance | مقارنة طرق الحل
+
+كل رسم يجب أن يكون حقيقياً وتفاعلياً.
+
+يحتوي على:
+
+- Title.
+- X-Axis Label.
+- Y-Axis Label.
+- Units.
+- Legend.
+- Zoom.
+- Pan.
+- Export.
+
+12. التوثيق داخل البرنامج — Documentation
+
+يجب أن يتضمن:
+
+Getting Started
+
+كيفية تشغيل البرنامج لأول مرة.
+
+How to Use the Calculator
+
+كيفية حساب الكتلة المختزلة.
+
+How to Run a Simulation
+
+كيفية تشغيل المحاكاة.
+
+How to Compare Models
+
+كيفية مقارنة النموذجين.
+
+How to Run Experiments
+
+كيفية إجراء التجارب.
+
+Understanding the Results
+
+شرح الرسوم والبيانات.
+
+Numerical Methods
+
+شرح طرق التكامل العددي.
+
+Physical Assumptions
+
+الافتراضات الفيزيائية وحدود البرنامج.
+
+Troubleshooting
+
+حل المشاكل الشائعة.
+
+كل هذا باللغة الإنجليزية.
+
+13. التقنيات البرمجية المطلوبة
+
+هذا هو الاختيار التقني الذي أوصي به:
+
+Akmal | Professional Software Developer
+
+Python
+
+محرك الحسابات الفيزيائية.
+
+File:React-icon.svg - Wikimedia Commons
+
+React + TypeScript
+
+بناء الواجهة والتفاعل.
+
+FastAPI Training with Certification [September]
+
+FastAPI
+
+ربط الموقع بمحرك الفيزياء.
+
+Part 8: Python for Data Science (NumPy) | by Ahmed AbuBakr | Medium
+
+NumPy + SciPy
+
+الحسابات الرياضية وحل المعادلات التفاضلية.
+
+Plotly Announces Dash Enterprise 5.7: Building Smarter,
+
+Plotly
+
+الرسوم البيانية العلمية التفاعلية.
+
+كيف تتواصل هذه التقنيات؟
+
+خلّينا نأخذ مثالاً.
+
+أنت فتحت صفحة المحاكاة وأدخلت:
+
+- كتلة الجسم الأول.
+- كتلة الجسم الثاني.
+- المسافة.
+- السرعة الابتدائية.
+
+ثم ضغطت Start Simulation.
+
+ما يحدث:
+
+1. React يأخذ المدخلات.
+2. يرسلها إلى FastAPI.
+3. FastAPI يتحقق من المعلومات.
+4. Python يستقبل البيانات ويشغّل المعادلات.
+5. NumPy وSciPy ينفذان الحسابات.
+6. ترجع النتائج إلى FastAPI.
+7. تصل النتائج إلى React.
+8. Plotly يعرض الرسوم الحقيقية.
+
+هذه هي العلاقة بين أجزاء البرنامج.
+
+14. متطلبات التحقق والاختبارات البرمجية
+
+لا نريد برنامجاً شكله احترافي لكنه يعطي نتائج خاطئة.
+
+لذلك Claude Code يجب أن يبني اختبارات.
+
+Physics Tests
+
+- Test Reduced Mass Formula.
+- Test Newtonian Gravitational Force.
+- Test Acceleration.
+- Test Center of Mass.
+- Test Relative Coordinates.
+- Test Position Reconstruction.
+- Test Energy Calculation.
+- Test Angular Momentum Calculation.
+
+Simulation Tests
+
+- Circular Orbit Test.
+- Equal Mass Test.
+- Unequal Mass Test.
+- Long-Time Simulation Test.
+- Numerical Convergence Test.
+- Collision Detection Test.
+
+Model Comparison Tests
+
+- Two-Body Relative Motion vs Reduced-Mass Motion.
+- Position Error.
+- Velocity Error.
+- Same Initial Conditions.
+- Same Physical Parameters.
+
+Frontend Tests
+
+- Input Validation.
+- Button Functionality.
+- API Connection.
+- Chart Rendering.
+- Export Functions.
+- Responsive Layout.
+
+شروط النجاح
+
+لا يجوز اعتبار البرنامج جاهزاً إلا عندما:
+
+1. تعمل جميع الصفحات الأساسية.
+2. تعمل جميع العمليات الحسابية.
+3. تعمل المحاكاة فعلياً.
+4. تنجح اختبارات النموذجين.
+5. تظهر الرسوم وفق النتائج المحسوبة.
+6. يتم تصدير بيانات فعلية.
+7. لا توجد أزرار وهمية.
+8. لا توجد أخطاء تمنع التشغيل.
+
+15. الملفات التي يجب أن ينتجها البرنامج
+
+لا نريد مجرد صفحة ويب على جهاز Claude Code.
+
+نريد مشروعاً كاملاً نستطيع الاحتفاظ به وتشغيله.
+
+text
+
+ORBITLAB/
+│
+├── backend/
+│   ├── app/
+│   ├── physics/
+│   ├── solvers/
+│   ├── experiments/
+│   ├── api/
+│   └── tests/
+│
+├── frontend/
+│   ├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── charts/
+│   └── assets/
+│
+├── docs/
+│
+├── results/
+│   ├── csv/
+│   ├── json/
+│   └── plots/
+│
+├── research/
+│   ├── report/
+│   └── figures/
+│
+├── README.md
+├── LICENSE
+└── .gitignore
+
+الملفات التي يمكن للمستخدم تصديرها من البرنامج
+
+Format | الاستخدام
+CSV | تنزيل البيانات العددية
+JSON | حفظ إعدادات التجربة
+PNG | تنزيل الرسوم
+PDF | تقرير مختصر لنتائج تجربة معينة
+
+وهذا الـPDF الخاص بالتجربة ليس بديلاً عن البحث العلمي الرئيسي.
+
+16. كيف يجب أن يشتغل البرنامج على أرض الواقع؟
+
+أريد أن يكون السيناريو التالي ممكناً:
+
+1. يفتح المستخدم ORBITLAB.
+2. يدخل صفحة Simulation Lab.
+3. يختار Circular Orbit.
+4. تظهر الكتل والمسافة والسرعات المناسبة.
+5. يضغط Start.
+6. يبدأ الجسمان بالحركة.
+7. يفتح Model Comparison.
+8. يشاهد مقارنة النموذجين.
+9. يفتح Experiments.
+10. يختار تأثير نسبة الكتل.
+11. يغير البيانات ويشغل التجربة.
+12. يشاهد النتائج والرسوم.
+13. يفتح Analysis.
+14. يفحص حفظ الطاقة والزخم الزاوي.
+15. ينزل بيانات التجربة بملف CSV.
+
+بهذا نكون صنعنا مختبراً حاسوبياً حقيقياً.
+
+17. ما الذي لا نريده في البرنامج؟
+
+حتى لا يبتعد Claude Code عن الفكرة:
+
+- لا نريد لعبة فضائية.
+- لا نريد محاكاة النظام الشمسي بالكامل.
+- لا نريد تسجيل دخول وحسابات مستخدمين في الإصدار الأول.
+- لا نريد ذكاءً اصطناعياً بلا وظيفة علمية واضحة.
+- لا نريد أنيميشن كاذباً يوحي بوجود محاكاة.
+- لا نريد صفحات كثيرة لكنها فارغة.
+- لا نريد نتائج ثابتة مكتوبة يدوياً.
+- لا نريد واجهة عربية.
+- لا نريد رسماً علمياً غير مرتبط بحسابات المحرك.
+
+18. العلاقة بين البحث والبرنامج
+
+هذا من أهم الأمور التي يجب فهمها.
+
+البحث والبرنامج يجب أن يكونا متطابقين علمياً.
+
+يعني:
+
+البحث PDF | البرنامج ORBITLAB
+Newton's Laws | حساب القوى والتسارع
+Center of Mass | حساب مركز الكتلة
+Relative Motion | حساب الحركة النسبية
+Reduced Mass | حاسبة الكتلة المختزلة
+Numerical Methods | طرق التكامل العددي
+Model Comparison | مقارنة النموذجين
+Energy Conservation | تحليل الطاقة
+Angular Momentum | تحليل الزخم الزاوي
+Experiments | مختبر التجارب
+Results | نتائج البرنامج الفعلية
+
+أي معادلة في البحث يجب أن تكون مطبقة بصورة صحيحة في المحرك عندما تكون جزءاً من الحسابات.
+
+وأي نتيجة في البحث يجب أن يكون مصدرها تجربة منفذة وقابلة لإعادة التشغيل.
+
+19. ترتيب التسليم النهائي
+
+أريد التسليم النهائي يكون منظماً هكذا:
+
+ORBITLAB — Complete Deliverables
+
+01 — Research Report
+
+English academic PDF, with editable source document.
+
+02 — ORBITLAB Application
+
+Fully functional English web application.
+
+03 — Source Code
+
+Python engine, API, React frontend, and tests.
+
+04 — Experimental Results
+
+Scientific data, charts, and reproducible experiments.
+
+05 — Presentation
+
+English academic presentation explaining the research.
+
+20. تعليمات مهمة تعطيها إلى Claude Code
+
+هذا النص الإضافي مهم لأنك تريد منه بناء المنتجين معاً، لكن دون خلط بينهما.
+
+الكتابة
+
+ORBITLAB — Final Deliverable Requirements
+
+The ORBITLAB project has TWO major independent deliverables:
+
+1. An academic scientific research report in PDF format.
+2. A fully functional computational physics web application.
+
+Both deliverables must be written and presented entirely in English.
+
+No Arabic text is permitted in the research document, website interface, navigation, buttons, error messages, charts, labels, documentation, code comments, or exported reports.
+
+DELIVERABLE 1 — ACADEMIC RESEARCH REPORT
+
+Title:
+
+"Motion of Two Interacting Bodies: Analytical Reduction, Numerical Simulation, and Computational Verification of the Reduced Mass"
+
+Formatting requirements
+
+- Language: English only.
+- Paper size: A4.
+- Orientation: Portrait.
+- Maximum font size: 14 pt everywhere.
+- Main font: Times New Roman.
+- Body text: 12 pt.
+- Chapter headings: 14 pt bold.
+- Section headings: 13 pt bold.
+- Subsection headings: 12 pt bold.
+- Figure and table captions: 10 pt.
+- Equation font: approximately 12 pt.
+- Margins: 2.5 cm on all sides.
+- Line spacing: 1.5.
+- Paragraph alignment: Justified.
+- Page numbers must be included.
+- Use consistent equation, figure, and table numbering.
+- Use a consistent numbered academic reference style.
+- Avoid decorative layouts and oversized headings.
+
+Required document structure
+
+1. Cover Page.
+2. Abstract.
+3. Table of Contents.
+4. List of Figures.
+5. List of Tables.
+6. Nomenclature and Symbols.
+7. Chapter 1: Introduction.
+8. Chapter 2: Theoretical Background.
+9. Chapter 3: Mathematical Derivation.
+10. Chapter 4: Orbital Mechanics.
+11. Chapter 5: Computational Methodology.
+12. Chapter 6: Experimental Design.
+13. Chapter 7: Results.
+14. Chapter 8: Discussion.
+15. Chapter 9: Conclusion and Future Work.
+16. References.
+17. Appendices.
+
+The report must include mathematically correct derivations, scientific explanations, actual simulation results, figures, tables, error analysis, and verified academic references.
+
+Do not fabricate experimental data or conclusions.
+
+The PDF must be generated from an editable source document, preferably LaTeX, and the source must be included in the project.
+
+DELIVERABLE 2 — ORBITLAB WEB APPLICATION
+
+Build a professional, responsive, English-only computational physics laboratory.
+
+Technology stack
+
+- Python.
+- NumPy.
+- SciPy.
+- FastAPI.
+- React.
+- TypeScript.
+- Vite.
+- Plotly.
+- Pytest.
+
+Required application sections
+
+1. Home.
+2. Theory.
+3. Reduced Mass Calculator.
+4. Simulation Lab.
+5. Model Comparison.
+6. Experiments.
+7. Analysis Dashboard.
+8. Documentation.
+
+Core scientific functions
+
+- Calculate gravitational forces.
+- Calculate body accelerations.
+- Calculate center-of-mass position and velocity.
+- Calculate relative position and velocity.
+- Calculate reduced mass.
+- Simulate the original two-body system.
+- Simulate the equivalent reduced-mass relative-motion system.
+- Reconstruct the two original positions.
+- Calculate mechanical energy.
+- Calculate angular momentum.
+- Measure numerical errors.
+- Compare numerical integration methods.
+
+Required experiments
+
+1. Reduced Mass and Mass Ratio.
+2. Gravitational Force and Separation.
+3. Initial Velocity and Orbital Shape.
+4. Energy Conservation.
+5. Angular Momentum Conservation.
+6. Numerical Integrator Comparison.
+7. Time-Step Sensitivity.
+8. Extreme Mass-Ratio Analysis.
+
+Interface requirements
+
+- Professional scientific dark theme.
+- Clear scientific visualizations.
+- Responsive tablet and desktop layout.
+- Functional simulation controls.
+- Input validation.
+- Real-time or appropriately updated numerical data.
+- Interactive charts.
+- Preset initial conditions.
+- Clear warnings and error messages.
+- English-only interface.
+
+Export capabilities
+
+- CSV experimental data.
+- JSON simulation settings.
+- PNG charts.
+- PDF experiment summaries, where implemented.
+
+Scientific and software quality
+
+- No fake data.
+- No decorative-only simulation.
+- No nonfunctional buttons.
+- No unsupported scientific claims.
+- Every displayed scientific result must be calculated by the physics engine.
+- Validate all calculations with automated tests.
+- Compare the original two-body relative motion with the reduced-mass model using consistent initial conditions and numerical tolerances.
+
+Final delivery
+
+Provide:
+
+- Complete source code.
+- Installation instructions.
+- Local execution instructions.
+- Automated tests.
+- Research PDF.
+- Editable report source.
+- Experimental result files.
+- Technical documentation.
+- A working application.
+
+Implement the project in stages. Complete and test the scientific engine before building the full interface. Do not claim that any feature or test is complete until it has actually been implemented and verified.
+
+21. شنو أنصحك تسوي قبل إرسال كل شيء؟
+
+هناك نقطة مهمة جداً: لا تجعل Claude Code يبدأ بتصميم الموقع وإنتاج البحث النهائي في الوقت نفسه.
+
+أعطه المواصفات كاملة، ثم اطلب منه:
+
+1. إنشاء هيكل المشروع.
+2. بناء محرك الفيزياء.
+3. اختباره.
+4. بناء الموقع وربطه بالمحرك.
+5. تنفيذ التجارب وجمع النتائج.
+6. إعداد ملف البحث بالإنجليزية اعتماداً على النتائج الفعلية.
+7. إخراج ملفات PDF والنسخة القابلة للتعديل.
+
+والنتيجة التي نريدها: ملف PDF أكاديمي باللغة الإنجليزية، لا يتجاوز حجم خطه 14، وبرنامج ORBITLAB كامل باللغة الإنجليزية، يعمل فعلياً ويحسب ويحاكي ويقارن ويصدر النتائج.
+
+بهذا نكون فصلنا مواصفات البحث عن مواصفات البرنامج، وربطنا الاثنين علمياً من دون أن يختلط أحدهما بالآخر.
+
+إذا أردت، يمكنني:
+
+- اطلب صياغة مقدمة بحث
+- اطلب ملخصاً قيد الإنجاز
+- اطلب وصف مكونات واجهة البرنامج

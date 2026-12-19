@@ -1,208 +1,363 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from '../components/ui/button';
-import { Card, CardContent, CardTitle, CardDescription } from '../components/ui/card';
-import { SectionHeading } from '../components/ui/primitives';
-import { Separator } from '../components/ui/separator';
-import { Alert } from '../components/ui/primitives';
-import { runPresetSimulation, fetchPresets, type Fetched, type Preset, type SimulationResult } from '../lib/api';
-import { Activity, ShieldCheck } from 'lucide-react';
-
-const SOLVERS: { id: string; label: string }[] = [
-  { id: 'euler', label: 'Explicit Euler' },
-  { id: 'verlet', label: 'Velocity Verlet' },
-  { id: 'rk4', label: 'Runge–Kutta 4' },
-  { id: 'dop853', label: 'DOP853 (adaptive)' },
-];
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Download, Play } from 'lucide-react';
+import { PlotlyChart } from '../components/PlotlyChart';
+import { AlertBox, LoadingState, MetricItem, SectionHeading } from '../components/UiPrimitives';
+import { fetchPresets, isAbortError, runExperiment, runPresetSimulation } from '../lib/api';
+import { exportCsv } from '../lib/export';
+import { ORBIT_CLASS_AR, PRESET_AR, SOLVER_META, SOLVER_ORDER_IDS } from '../lib/metadata';
+import { formatDuration, formatSci } from '../lib/utils';
+import type { ExperimentResult, Preset, SimulationResult } from '../types';
 
 export default function Analysis() {
-  const navigate = useNavigate();
   const [presets, setPresets] = useState<Preset[]>([]);
-  const [rows, setRows] = useState<
-    { solver: string; label: string; energyDrift: number | null; angularDrift: number | null; runtime: number }[]
-  >([]);
+  const [presetId, setPresetId] = useState('elliptical');
+  const [results, setResults] = useState<SimulationResult[]>([]);
+  const [massRatioExp, setMassRatioExp] = useState<ExperimentResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [rerun, setRerun] = useState(0);
+  const reqIdRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const p = await fetchPresets();
-        setPresets(p.data);
-      } catch {
-        /* demo fallback handled by api */
-      }
-    })();
+  const runAnalysis = useCallback(async (pid: string) => {
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    const id = ++reqIdRef.current;
+    setLoading(true);
+    setError(null);
+    try {
+      const settled = await Promise.all(
+        SOLVER_ORDER_IDS.map((s) => runPresetSimulation(pid, { solver: s }, ctrl.signal)),
+      );
+      if (id !== reqIdRef.current) return;
+      setResults(settled);
+    } catch (err) {
+      if (id !== reqIdRef.current || isAbortError(err)) return;
+      setError((err as Error).message);
+    } finally {
+      if (id === reqIdRef.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    const runAll = async () => {
-      if (presets.length === 0) return;
-      setLoading(true);
-      setError(null);
-      const results: typeof rows = [];
-      for (const s of SOLVERS) {
-        try {
-          const data = (await runPresetSimulation(presets[0].id, { solver: s.id as any })) as Fetched<SimulationResult>;
-          results.push({
-            solver: s.id,
-            label: s.label,
-            energyDrift: data.data.energyDrift ?? null,
-            angularDrift: data.data.angularMomentumDrift ?? null,
-            runtime: data.data.runtimeMs,
-          });
-        } catch (err: unknown) {
-          results.push({
-            solver: s.id,
-            label: s.label,
-            energyDrift: null,
-            angularDrift: null,
-            runtime: 0,
-          });
-        }
-      }
-      if (!cancelled) {
-        setRows(results);
-        setLoading(false);
-      }
-    };
-    runAll();
+    const ctrl = new AbortController();
+    fetchPresets(ctrl.signal).then(setPresets).catch(() => {});
+    runExperiment('reduced-mass-ratio', {}, ctrl.signal).then(setMassRatioExp).catch(() => {});
+    runAnalysis('elliptical');
     return () => {
-      cancelled = true;
+      ctrl.abort();
+      reqIdRef.current++;
+      abortRef.current?.abort();
     };
-  }, [presets, rerun]);
+  }, [runAnalysis]);
 
-  const driftClass = (v: number | null) => {
-    if (v === null) return 'text-muted';
-    return Math.abs(v) < 1e-6 ? 'text-com' : 'text-warn';
+  const refSim = results.find((r) => r.solver === 'rk4') ?? results[0] ?? null;
+
+  const handleExportCsv = () => {
+    if (!results.length) return;
+    exportCsv(
+      [
+        'Solver',
+        'Order',
+        'Steps',
+        'Runtime_ms',
+        'Energy_Drift_Rel',
+        'Angular_Momentum_Drift_Rel',
+        'Linear_Momentum_Drift_Rel',
+        'COM_Drift_Rel',
+        'Orbit_Class',
+      ],
+      results.map((r) => [
+        SOLVER_META[r.solver].name,
+        SOLVER_META[r.solver].order,
+        r.steps,
+        r.runtimeMs.toFixed(2),
+        r.energyDrift,
+        r.angularMomentumDrift,
+        r.linearMomentumDrift ?? null,
+        r.comDrift ?? null,
+        r.elementsInitial.classification,
+      ]),
+      `orbitlab_analysis_${presetId}.csv`,
+    );
   };
 
   return (
-    <div className="space-y-8">
+    <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-10 md:py-12 space-y-8 animate-rise">
       <SectionHeading
-        eyebrow="Analysis console"
-        title="Conservation, accuracy & sensitivity"
-        description="Aggregated verification of conservation laws, integrator accuracy and mass-ratio behaviour. All figures are engine-computed."
+        eyebrow="تشخيص الحفظ وأداء المكاملات العددية"
+        title="لوحة التحليل"
+        description={`ملخص علمي موحّد يجمع حفظ الطاقة والزخم الزاوي والخطي، وأداء طرق التكامل العددية (${SOLVER_ORDER_IDS.length})، وتحليل نسبة الكتل، والعناصر المدارية المحسوبة.`}
+        actions={
+          results.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="obs-panel inline-flex items-center gap-1.5 px-4 py-2 rounded-xl hover:border-sky-400/50 text-xs font-medium text-slate-200 cursor-pointer whitespace-nowrap transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-sky-400" />
+              <span>تصدير الملخص CSV</span>
+            </button>
+          )
+        }
       />
-      <Separator />
 
-      <div className="grid gap-6 md:grid-cols-12">
-        {/* Solver accuracy comparison */}
-        <div className="md:col-span-8 space-y-6">
-          <Card className="p-5 reveal">
-            <CardContent className="p-0 pt-1">
-              <div className="flex items-center justify-between mb-3">
-                <CardTitle className="text-[15px]">Solver accuracy comparison</CardTitle>
-                <Button variant="outline" size="sm" onClick={() => setRerun((r) => r + 1)} disabled={loading}>
-                  <Activity size={14} className="mr-1" animate-spin={loading} /> Re-run
-                </Button>
-              </div>
-              <CardDescription className="mt-1 text-[12.5px] text-muted">
-                Runs the default preset with each integrator and reports energy/angular-momentum drift
-                and wall-clock runtime. Lower drift = higher fidelity.
-              </CardDescription>
-              {loading ? (
-                <div className="mt-4 h-40 flex flex-col items-center justify-center rounded-[16px] border border-dashed border-line bg-panel-2/50 text-muted">
-                  <Activity size={26} className="mb-2 animate-spin" />
-                  <div className="text-[13px]">Running all integrators…</div>
-                </div>
-              ) : error ? (
-                <Alert tone="danger" title="Analysis error">{error}</Alert>
-              ) : (
-                <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-[12.5px] border-collapse">
-                    <thead>
-                      <tr className="border-b border-line text-left">
-                        <th className="pb-3 pr-3 text-faint font-medium text-[11px] uppercase tracking-[0.1em]">Integrator</th>
-                        <th className="pb-3 pr-3 text-faint font-medium text-[11px] uppercase tracking-[0.1em] text-right">Energy drift</th>
-                        <th className="pb-3 pr-3 text-faint font-medium text-[11px] uppercase tracking-[0.1em] text-right">Ang. momentum drift</th>
-                        <th className="pb-3 pr-3 text-faint font-medium text-[11px] uppercase tracking-[0.1em] text-right">Runtime</th>
-                        <th className="pb-3 pr-3 text-faint font-medium text-[11px] uppercase tracking-[0.1em] text-right">Verdict</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r) => (
-                        <tr key={r.solver} className="border-b border-line/60 hover:bg-panel-2/40">
-                          <td className="py-3 pr-3 text-ink font-medium">{r.label}</td>
-                          <td className="py-3 pr-3 text-right font-mono text-[12px]">
-                            <span className={driftClass(r.energyDrift)}>{r.energyDrift === null ? '—' : r.energyDrift.toExponential(2)}</span>
-                          </td>
-                          <td className="py-3 pr-3 text-right font-mono text-[12px]">
-                            <span className={driftClass(r.angularDrift)}>{r.angularDrift === null ? '—' : r.angularDrift.toExponential(2)}</span>
-                          </td>
-                          <td className="py-3 pr-3 text-right font-mono text-[12px] text-ink-soft">{r.runtime.toFixed(1)} ms</td>
-                          <td className="py-3 pr-3 text-right">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                              r.energyDrift !== null && Math.abs(r.energyDrift) < 1e-6
-                                ? 'border border-com/30 bg-com/10 text-com'
-                                : 'border border-line bg-transparent text-muted'
-                            }`}>
-                              {r.energyDrift !== null && Math.abs(r.energyDrift) < 1e-6 ? 'Stable' : 'Drifting'}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+      <div className="obs-card rounded-2xl p-4 md:p-5 flex flex-wrap items-end gap-4">
+        <div className="flex-1 min-w-[240px]">
+          <label htmlFor="analysis-preset" className="block text-xs font-medium text-slate-300 mb-1.5">
+            النظام المرجعي للتحليل متعدد المكاملات
+          </label>
+          <select
+            id="analysis-preset"
+            value={presetId}
+            onChange={(e) => {
+              setPresetId(e.target.value);
+              runAnalysis(e.target.value);
+            }}
+            className="obs-input w-full h-10 rounded-xl px-3 text-xs md:text-sm text-slate-100 cursor-pointer"
+          >
+            {presets.map((p) => (
+              <option key={p.id} value={p.id}>
+                {PRESET_AR[p.id]?.name ?? p.name}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Reference panels */}
-        <div className="md:col-span-4 space-y-6">
-          <Card className="p-5 reveal">
-            <CardContent className="p-0 pt-1">
-              <CardTitle className="text-[15px]">Conservation laws</CardTitle>
-              <CardDescription className="mt-1 text-[12.5px] text-muted leading-relaxed">
-                In an isolated two-body system, mechanical energy and total angular momentum are constant.
-                Numerical drift measured by the engine quantifies integrator error — not physics.
-              </CardDescription>
-              <div className="mt-4 space-y-3">
-                <div className="flex items-start gap-3">
-                  <ShieldCheck size={16} className="mt-1 text-com shrink-0" />
-                  <div>
-                    <div className="text-[12.5px] font-medium text-ink">Mechanical energy</div>
-                    <div className="text-[11.5px] text-muted">E = ½μ‖ṙ‖² − Gm₁m₂/r</div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <ShieldCheck size={16} className="mt-1 text-com shrink-0" />
-                  <div>
-                    <div className="text-[12.5px] font-medium text-ink">Angular momentum</div>
-                    <div className="text-[11.5px] text-muted">L = μ(r × ṙ)</div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <ShieldCheck size={16} className="mt-1 text-com shrink-0" />
-                  <div>
-                    <div className="text-[12.5px] font-medium text-ink">Centre of mass</div>
-                    <div className="text-[11.5px] text-muted">Moves at constant velocity</div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="p-5">
-            <CardContent className="p-0 pt-1">
-              <CardTitle className="text-[15px]">Mass-ratio sensitivity</CardTitle>
-              <CardDescription className="mt-1 text-[12.5px] text-muted leading-relaxed">
-                The reduced mass μ = m₁m₂/(m₁+m₂) peaks at M/4 for equal masses. As one body dominates,
-                μ approaches the lighter mass and the system tends toward a fixed-centre one-body problem.
-              </CardDescription>
-              <div className="mt-4">
-                <Button variant="outline" size="sm" onClick={(e) => { e.preventDefault(); navigate('/calculator'); }}>
-                  Open reduced-mass calculator
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <button
+          type="button"
+          onClick={() => runAnalysis(presetId)}
+          disabled={loading}
+          className="obs-btn-primary h-10 px-6 inline-flex items-center gap-2 rounded-xl text-xs md:text-sm font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
+        >
+          <Play className="w-3.5 h-3.5" />
+          <span>{loading ? 'جارٍ القياس...' : `تشغيل جميع المكاملات (${SOLVER_ORDER_IDS.length})`}</span>
+        </button>
       </div>
+
+      {error && <AlertBox message={error} onRetry={() => runAnalysis(presetId)} />}
+      {loading && !results.length && (
+        <LoadingState label="جارٍ تشغيل جميع المكاملات العددية ومقارنة ثوابت الحفظ..." />
+      )}
+
+      {refSim && (
+        <>
+          <section className="space-y-3.5">
+            <h2 className="text-base font-bold text-slate-100">العناصر المدارية المحسوبة (SI)</h2>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <MetricItem
+                label="تصنيف المدار"
+                value={
+                  ORBIT_CLASS_AR[refSim.elementsInitial.classification] ??
+                  refSim.elementsInitial.classification
+                }
+                accent="cyan"
+              />
+              <MetricItem
+                label="نصف المحور الأكبر (a)"
+                value={
+                  refSim.elementsInitial.semi_major_axis !== null
+                    ? formatSci(refSim.elementsInitial.semi_major_axis, 4)
+                    : '—'
+                }
+                unit="m"
+                accent="amber"
+              />
+              <MetricItem
+                label="اللامركزية (e)"
+                value={
+                  refSim.elementsInitial.eccentricity !== null
+                    ? refSim.elementsInitial.eccentricity.toFixed(6)
+                    : '—'
+                }
+                accent="violet"
+              />
+              <MetricItem
+                label="الزمن الدوري (T)"
+                value={
+                  refSim.elementsInitial.period ? formatDuration(refSim.elementsInitial.period) : 'غير مقيد'
+                }
+                accent="emerald"
+              />
+              <MetricItem
+                label="الطاقة النوعية (ε)"
+                value={formatSci(refSim.elementsInitial.specific_energy, 4)}
+                unit="J/kg"
+              />
+              <MetricItem
+                label="الزخم الزاوي النوعي (h)"
+                value={formatSci(refSim.elementsInitial.specific_angular_momentum, 4)}
+                unit="m²/s"
+              />
+              <MetricItem
+                label="الكتلة المختزلة (μ)"
+                value={formatSci(refSim.reducedMass, 4)}
+                unit="kg"
+                accent="violet"
+              />
+              <MetricItem
+                label="مسافة الحضيض (r_p)"
+                value={
+                  refSim.elementsInitial.periapsis !== null
+                    ? formatSci(refSim.elementsInitial.periapsis, 3)
+                    : '—'
+                }
+                unit="m"
+              />
+            </div>
+          </section>
+
+          <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <PlotlyChart
+              title="أداء المكاملات: انحراف الطاقة"
+              subtitle="أقصى خطأ نسبي max |E(t) − E₀| / |E₀| (الأقل هو الأفضل)"
+              yTitle="Relative Energy Drift"
+              yLog
+              exportName={`orbitlab_integrator_energy_${presetId}`}
+              traces={[
+                {
+                  type: 'bar',
+                  x: results.map((r) => SOLVER_META[r.solver].short),
+                  y: results.map((r) => Math.max(r.energyDrift ?? 1e-16, 1e-16)),
+                  marker: { color: results.map((r) => SOLVER_META[r.solver].color) },
+                  name: 'انحراف الطاقة',
+                },
+              ]}
+            />
+            <PlotlyChart
+              title="أداء المكاملات: انحراف الزخم الزاوي"
+              subtitle="أقصى خطأ نسبي max |L_z(t) − L₀| / |L₀| (الأقل هو الأفضل)"
+              yTitle="Relative L_z Drift"
+              yLog
+              exportName={`orbitlab_integrator_momentum_${presetId}`}
+              traces={[
+                {
+                  type: 'bar',
+                  x: results.map((r) => SOLVER_META[r.solver].short),
+                  y: results.map((r) => Math.max(r.angularMomentumDrift ?? 1e-16, 1e-16)),
+                  marker: { color: results.map((r) => SOLVER_META[r.solver].color) },
+                  name: 'انحراف Lz',
+                },
+              ]}
+            />
+            <PlotlyChart
+              title="الطاقة مقابل الزمن (مرجع RK4)"
+              subtitle="E(t) = ½m₁v₁² + ½m₂v₂² − Gm₁m₂/r"
+              xTitle="Time t (s)"
+              yTitle="Energy E (J)"
+              exportName={`orbitlab_analysis_energy_time_${presetId}`}
+              traces={[
+                {
+                  x: refSim.series.time,
+                  y: refSim.series.energy,
+                  name: 'E(t)',
+                  type: 'scatter',
+                  mode: 'lines',
+                  line: { color: '#f5b841', width: 2 },
+                },
+              ]}
+            />
+            <PlotlyChart
+              title="الزخم الزاوي مقابل الزمن (مرجع RK4)"
+              subtitle="L_z(t) = m₁(x₁v₁y − y₁v₁x) + m₂(x₂v₂y − y₂v₂x)"
+              xTitle="Time t (s)"
+              yTitle="L_z (kg·m²/s)"
+              exportName={`orbitlab_analysis_momentum_time_${presetId}`}
+              traces={[
+                {
+                  x: refSim.series.time,
+                  y: refSim.series.angularMomentum,
+                  name: 'L_z(t)',
+                  type: 'scatter',
+                  mode: 'lines',
+                  line: { color: '#2dd4bf', width: 2 },
+                },
+              ]}
+            />
+          </section>
+
+          {massRatioExp && massRatioExp.series.length >= 2 && (
+            <PlotlyChart
+              title="تحليل نسبة الكتل: الكتلة المختزلة مقابل m₂ / m₁"
+              subtitle="مسح مباشر من التجربة الأولى يؤكد بلوغ μ/M قيمتها العظمى 0.25 عند تساوي الكتلتين"
+              xTitle="Mass Ratio m₂ / m₁"
+              yTitle="Normalized Ratio"
+              xLog
+              exportName="orbitlab_analysis_mass_ratio"
+              traces={[
+                {
+                  x: massRatioExp.series[0].x,
+                  y: massRatioExp.series[0].y,
+                  name: 'μ / M (ذروة 0.25)',
+                  type: 'scatter',
+                  mode: 'lines',
+                  line: { color: '#38bdf8', width: 2.3 },
+                },
+                {
+                  x: massRatioExp.series[1].x,
+                  y: massRatioExp.series[1].y,
+                  name: 'μ / m₂ (تقترب من 1 عند m₁ ≫ m₂)',
+                  type: 'scatter',
+                  mode: 'lines',
+                  line: { color: '#a78bfa', width: 2.2, dash: 'dash' },
+                },
+              ]}
+            />
+          )}
+
+          <div className="obs-card rounded-2xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#070d18]">
+              <h3 className="text-sm font-bold text-slate-100">جدول مقارنة المكاملات العددية</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-right">
+                <thead className="bg-[#0b1322] text-slate-200 border-b border-white/[0.08]">
+                  <tr>
+                    <th className="py-3 px-4 font-semibold">المكامل العددي</th>
+                    <th dir="ltr" className="py-3 px-4 font-semibold text-left">الرتبة</th>
+                    <th dir="ltr" className="py-3 px-4 font-semibold text-left">الخطوات</th>
+                    <th dir="ltr" className="py-3 px-4 font-semibold text-left">أقصى انحراف طاقة</th>
+                    <th dir="ltr" className="py-3 px-4 font-semibold text-left">أقصى انحراف Lz</th>
+                    <th dir="ltr" className="py-3 px-4 font-semibold text-left">انحراف P الخطي</th>
+                    <th dir="ltr" className="py-3 px-4 font-semibold text-left">انحراف COM</th>
+                    <th dir="ltr" className="py-3 px-4 font-semibold text-left">زمن التنفيذ (ms)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.05] text-slate-300 tabular-nums">
+                  {results.map((r) => (
+                    <tr key={r.solver} className="hover:bg-white/[0.025] transition-colors">
+                      <td className="py-3 px-4 font-semibold" style={{ color: SOLVER_META[r.solver].color }}>
+                        {SOLVER_META[r.solver].name}
+                      </td>
+                      <td dir="ltr" className="py-3 px-4 font-mono text-left">
+                        {SOLVER_META[r.solver].order}
+                      </td>
+                      <td dir="ltr" className="py-3 px-4 font-mono text-left">
+                        {r.steps}
+                      </td>
+                      <td dir="ltr" className="py-3 px-4 font-mono text-left">
+                        {formatSci(r.energyDrift, 3)}
+                      </td>
+                      <td dir="ltr" className="py-3 px-4 font-mono text-left">
+                        {formatSci(r.angularMomentumDrift, 3)}
+                      </td>
+                      <td dir="ltr" className="py-3 px-4 font-mono text-left">
+                        {formatSci(r.linearMomentumDrift ?? null, 2)}
+                      </td>
+                      <td dir="ltr" className="py-3 px-4 font-mono text-left">
+                        {formatSci(r.comDrift ?? null, 2)}
+                      </td>
+                      <td dir="ltr" className="py-3 px-4 font-mono text-left">
+                        {r.runtimeMs.toFixed(1)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
