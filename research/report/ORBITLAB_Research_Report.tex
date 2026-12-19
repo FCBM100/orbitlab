@@ -20,6 +20,7 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
+\urlstyle{same}
 
 \graphicspath{{../figures/}}
 \input{sections/values}
@@ -78,6 +79,7 @@
 % COVER PAGE
 % ===========================================================================
 \begin{titlepage}
+\hypersetup{pageanchor=false}
 \thispagestyle{empty}
 \centering
 \vspace*{0.2cm}
@@ -88,14 +90,18 @@
 {\fontsize{13}{16}\selectfont Department of Physics\par}
 \vspace{0.9cm}
 
-\begin{tikzpicture}[scale=1.0]
-  \draw[gray!55, line width=0.5pt] (0,0) circle (1.05);
-  \fill[cyan!55!black] (-1.05,0) circle (0.16);
-  \fill[orange!75!black] (-0.72,0.55) circle (0.09);
-  \draw[gray!55, dashed, line width=0.5pt] (-1.05,0) -- (-0.72,0.55);
-  \fill[black] (-0.94,0.19) circle (0.035);
-  \node[font=\fontsize{9}{11}\selectfont] at (-1.05,-0.38) {$m_1$};
-  \node[font=\fontsize{9}{11}\selectfont] at (-0.55,0.82) {$m_2$};
+\begin{tikzpicture}[scale=1.25]
+  \draw[gray!50, dashed, line width=0.5pt] (0,0) ellipse (1.45 and 0.85);
+  \fill[cyan!55!black] (-0.7,0) circle (0.15);
+  \fill[orange!75!black] (0.6,0) circle (0.085);
+  \draw[-latex, line width=0.5pt, red!60!black] (-0.7,0.24) -- (-0.2,0.24)
+    node[midway, above, font=\fontsize{7}{8}\selectfont] {$\vec F_{12}$};
+  \draw[-latex, line width=0.5pt, red!60!black] (0.6,0.24) -- (0.1,0.24)
+    node[midway, above, font=\fontsize{7}{8}\selectfont] {$\vec F_{21}$};
+  \draw[-latex, line width=0.6pt, black!75] (-0.7,-0.55) -- (0.6,-0.55)
+    node[midway, below, font=\fontsize{8}{9}\selectfont] {$\vec r$};
+  \node[font=\fontsize{9}{11}\selectfont] at (-0.7,-0.25) {$m_1$};
+  \node[font=\fontsize{9}{11}\selectfont] at (0.6,-0.25) {$m_2$};
 \end{tikzpicture}
 
 \vspace{0.7cm}
@@ -107,7 +113,7 @@
 \textbf{Prepared by:} & Mohamed Ahmed \\[2pt]
  & Mohamed Samir \\[8pt]
 \textbf{Supervised by:} & Dr. Akram \\[8pt]
-\textbf{Stage:} & First Year \\[4pt]
+\textbf{Stage:} & Second Year \\[4pt]
 \textbf{Academic Year:} & 2026--2027 \\[4pt]
 \textbf{Submission Date:} & 18 December 2026 \\
 \end{tabular}\par}
@@ -115,6 +121,7 @@
 \vfill
 {\fontsize{11}{14}\selectfont A computational and theoretical study carried out with the ORBITLAB physics engine.\par}
 \vspace{0.2cm}
+\hypersetup{pageanchor=true}
 \end{titlepage}
 
 % ===========================================================================
@@ -137,6 +144,7 @@
 }
 \setlength{\parskip}{0pt}
 \vspace{0.1cm}
+\newpage
 \input{sections/nomenclature}
 
 % ===========================================================================

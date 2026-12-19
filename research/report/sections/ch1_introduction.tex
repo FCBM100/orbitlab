@@ -3,8 +3,8 @@
 
 \subsection{Background}
 Two gravitating bodies form a nonlinear system with an exact solution
-\cite{taylor2005,goldstein2002}: the motion separates into a uniformly moving centre of mass
-and a one-body orbit with reduced mass $\mu=m_1m_2/(m_1+m_2)$.
+\cite{taylor2005,goldstein2002,battin1999}: the motion separates into a uniformly moving centre
+of mass and a one-body orbit with reduced mass $\mu=m_1m_2/(m_1+m_2)$.
 
 \subsection{Problem Statement}
 Euler, velocity Verlet, RK4 and Dormand--Prince methods differ in order, cost and conservation
@@ -20,10 +20,12 @@ Derive the reduction; implement both models in Python; run eight controlled expe
 compare models and solvers; and build the ORBITLAB web laboratory.
 
 \subsection{Significance}
-The study links an analytical theorem to measured numerical behaviour and supplies open code,
-datasets and a teaching tool.
+The analytic reduction is classical \cite{taylor2005,goldstein2002}; the contribution of this
+work is a reproducible numerical comparison of the two formulations and of four integrators,
+together with an open teaching tool. The study links the theorem to measured numerical
+behaviour and supplies code, datasets and a web laboratory.
 
 \subsection{Scope and Limitations}
 Two point masses move in a plane under Newtonian gravity; relativity, radiation, tides and
-three-body effects are excluded. We adopt
-$G=6.67430\times10^{-11}$\,m$^3$\,kg$^{-1}$\,s$^{-2}$.
+three-body effects are excluded. We adopt the CODATA value
+$G=6.67430\times10^{-11}$\,m$^3$\,kg$^{-1}$\,s$^{-2}$ \cite{codata2021}.

@@ -327,11 +327,15 @@ for label, m1, m2 in (
     ("Earth--Moon", M_EARTH, M_MOON),
     ("Equal masses ($10^{30}$ kg each)", 1.0e30, 1.0e30),
     ("Unequal binary", 4.0e30, 2.0e29),
-    ("Extreme ratio", 1.98847e30, 6.77627e22 * 1.0),
+    ("Extreme ratio", 1.98847e30, 6.77627e22),
 ):
     mu = reduced_mass(m1, m2)
+    mu_over_M = mu / (m1 + m2)
+    mu_over_m2 = mu / m2
+    mu_M_tex = num_sci(mu_over_M, 3) if mu_over_M < 1.0e-3 else f"{mu_over_M:.4f}"
+    mu_m2_tex = f"{mu_over_m2:.8f}" if mu_over_m2 > 0.999 else f"{mu_over_m2:.4f}"
     rm_rows.append(
-        f"{label} & {num_sci(m1, 3)} & {num_sci(m2, 3)} & {num_sci(mu, 3)} & {mu / (m1 + m2):.4f} & {mu / m2:.4f} \\\\"
+        f"{label} & {num_sci(m1, 3)} & {num_sci(m2, 3)} & {num_sci(mu, 3)} & {mu_M_tex} & {mu_m2_tex} \\\\"
     )
 write_tex(
     "tab_reduced_mass.tex",
@@ -382,7 +386,10 @@ for preset_id, label in (
     ("earth-moon", "Earth--Moon"),
     ("circular", "Circular"),
     ("elliptical", "Elliptical"),
+    ("parabolic", "Parabolic"),
     ("hyperbolic", "Hyperbolic"),
+    ("equal-mass", "Equal mass"),
+    ("unequal-mass", "Unequal mass"),
     ("extreme-ratio", "Extreme ratio"),
 ):
     stats = simulations[preset_id]["comparison"].statistics

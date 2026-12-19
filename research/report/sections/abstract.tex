@@ -6,21 +6,23 @@
 
 The motion of two bodies interacting through Newtonian gravitation is foundational in
 classical physics. The exact reduction to an equivalent one-body problem with reduced mass
-$\mu = m_1 m_2/(m_1+m_2)$ is rarely quantified numerically. This report derives the
-centre-of-mass and relative-coordinate equations from Newton's laws and verifies the
-reduction against direct integration of the full two-body system. The engine is implemented
-in Python with NumPy/SciPy and exposed through the ORBITLAB web laboratory. Four
-integrators---explicit Euler, velocity Verlet, RK4 and adaptive DOP853---were compared on
-circular, elliptical, parabolic and hyperbolic orbits. For Earth--Moon,
-$\mu=\VMuEarthMoon$\,kg, which is $\VMuEarthMoonRatioPct$ of the total mass and at most
-$\VReducedGeneral$ of it for equal masses. The two-body and reduced-mass trajectories agree
-to $\VPosDiffElliptical$\,m on the elliptical orbit, showing that the residual is numerical
-rather than physical. The fitted log--log slope of the gravitational force is
-$\VForceExponent$, and the measured convergence orders are $\VOrderEuler$ (Euler),
-$\VOrderVerlet$ (Verlet) and $\VOrderRKfour$ (RK4). RK4 preserved energy with maximum
-relative error $\VDriftERKfour$ and position error $\VIntErrRKfour$\,m against the
-reference, whereas Euler drifted by $\VDriftEEuler$ in energy and $\VIntErrEuler$\,m in
-position. All results are reproducible from the supplied code and data files.
+$\mu = m_1 m_2/(m_1+m_2)$ is a classical result; this report quantifies it numerically.
+It derives the centre-of-mass and relative-coordinate equations from Newton's laws and tests
+the reduction against direct integration of the full two-body system. The numerical results were
+produced by a Python engine built on NumPy/SciPy and are exposed through the ORBITLAB web
+laboratory. Four integrators---explicit Euler, velocity Verlet, RK4 and adaptive
+DOP853---were compared on circular, elliptical, parabolic and hyperbolic orbits. For
+Earth--Moon, $\mu=\VMuEarthMoon$\,kg, which is $\VMuEarthMoonRatioPct$ of the total mass and
+at most $\VReducedGeneral$ of it for equal masses. The two-body and reduced-mass trajectories
+agree to $\VPosDiffElliptical$\,m on the elliptical orbit, consistent with the residual being
+numerical rather than physical at the tested precision. The fitted log--log slope of the
+gravitational force is $\VForceExponent$, and the fitted convergence slopes are
+$\VOrderEuler$ (Euler), $\VOrderVerlet$ (Verlet) and $\VOrderRKfour$ (RK4); Euler's slope
+remains below its asymptotic order of one over the tested step range. RK4 preserved energy
+with maximum relative error $\VDriftERKfour$ and position discrepancy $\VIntErrRKfour$\,m
+against the reference, whereas Euler drifted by $\VDriftEEuler$ in energy and
+$\VIntErrEuler$\,m in position. Every reported value is generated automatically from the
+project's code and data files, listed in Appendix~E.
 
 \vspace{0.25cm}
 \noindent\textbf{Keywords:} Two-Body Problem, Reduced Mass, Newtonian Mechanics, Center of

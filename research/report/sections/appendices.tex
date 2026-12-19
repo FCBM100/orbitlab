@@ -10,14 +10,16 @@ $a=r_0$ to twelve figures; for the parabolic preset $\epsilon=0$ to $10^{-16}$ a
 $e=\VParabolicE$. Each preset CSV stores time, positions, separation, energy and momentum.
 
 \section{Reduced-Mass Sweep Summary}
-At 61 log-spaced ratios $x\in[10^{-3},10^3]$, $\mu/M=x/(1+x)^2$ peaks at $\VRatioPeak$
+At 33 log-spaced ratios $x\in[10^{-3},10^3]$, $\mu/M=x/(1+x)^2$ peaks at $\VRatioPeak$
 ($x=1$), with equal values $\VRatioExtremeLow$ at both extremes; $\mu/m_2=1/(1+x)$ falls from
 0.999 to 0.000999 (Figure~\ref{fig:laws}a).
 
 \section{Integrator Verification Details}
-Against DOP853 at $\Delta t=T/500$, mean errors are $\VIntMeanEuler$\,m (Euler),
-$\VIntMeanVerlet$\,m (Verlet) and $\VIntMeanRKfour$\,m (RK4); runtimes are
-$\VIntRuntimeEuler$, $\VIntRuntimeVerlet$ and $\VIntRuntimeRKfour$\,ms.
+Against the DOP853 reference at $\Delta t=T/500$, mean discrepancies are
+$\VIntMeanEuler$\,m (Euler), $\VIntMeanVerlet$\,m (Verlet) and $\VIntMeanRKfour$\,m (RK4);
+runtimes are $\VIntRuntimeEuler$, $\VIntRuntimeVerlet$ and $\VIntRuntimeRKfour$\,ms. The
+reference itself deviates from the exact circular solution by at most $9.7\times10^{-7}$\,m
+(Section~\ref{sec:refvalid}).
 
 \section{HTTP API Summary}
 {\footnotesize\noindent Routes: \texttt{GET /api/health}, \texttt{GET /api/constants}, \texttt{GET /api/presets},\\
@@ -27,5 +29,35 @@ $\VIntRuntimeEuler$, $\VIntRuntimeVerlet$ and $\VIntRuntimeRKfour$\,ms.
 \texttt{POST /api/experiments/\{id\}/run}; all return validated JSON.\par}
 
 \section{Reproducibility and File Manifest}
-{\footnotesize\noindent Reproduce with \texttt{pytest}, \texttt{uvicorn app.main:app}, \texttt{npm run dev} and two\\
-\texttt{pdflatex} passes; run \texttt{scripts/generate\_research\_data.py} from the root.\par}
+\label{app:manifest}
+{\fontsize{8}{9.6}\selectfont\sloppy
+\noindent The report is rebuilt from LaTeX source with two \texttt{pdflatex} passes. The
+datasets, figures and macros are regenerated from the reference engine with
+\texttt{python3 scripts/generate\_research\_data.py}, and the backend test suite runs with
+\texttt{pytest} from \texttt{backend/}. The manifest of the files involved is:
+\begin{itemize}[leftmargin=*, itemsep=0pt]
+  \item \textbf{Reference engine:} \path{backend/physics/} (\texttt{twobody}, \texttt{orbital},
+        \texttt{presets}, \texttt{constants}), \path{backend/solvers/} (\texttt{integrators},
+        \texttt{simulation}), \path{backend/experiments/}, \path{backend/api/},
+        \path{backend/app/}, \path{backend/tests/}.
+  \item \textbf{Regeneration script:} \texttt{scripts/generate\_research\_data.py}.
+  \item \textbf{Datasets:} \texttt{research/data/} ---
+        \texttt{force\_separation.csv}, \texttt{reduced\_mass\_ratio.csv},
+        \texttt{velocity\_orbit.csv}, \texttt{energy\_conservation.csv},
+        \texttt{angular\_momentum.csv}, \texttt{integrator\_comparison.csv},
+        \texttt{timestep\_sensitivity.csv}, \texttt{extreme\_ratio.csv},
+        \texttt{preset\_*.csv}, \texttt{experiments.json}, \texttt{presets\_comparison.json},
+        \texttt{research\_summary.json}.
+  \item \textbf{Figures:} \texttt{research/figures/fig01}--\texttt{fig06} as PDF and PNG.
+  \item \textbf{Tables and macros:} \texttt{research/report/sections/values.tex} and
+        \texttt{tab\_*.tex}.
+  \item \textbf{Report source:} \texttt{research/report/ORBITLAB\_Research\_Report.tex} and
+        \texttt{sections/}.
+  \item \textbf{Web application:} \texttt{server.ts}, \texttt{server/}, \texttt{frontend/src/}.
+  \item \textbf{Documentation:} \texttt{ORBITLAB\_COMPLETE\_DOCUMENTATION.md},
+        \texttt{docs/API.md}, \texttt{docs/ARCHITECTURE.md}.
+  \item \textbf{Final PDF:} \texttt{ORBITLAB\_Research\_Report.pdf}.
+\end{itemize}
+Versions: Python 3.10.12, NumPy 2.2.6, SciPy 1.15.3, Matplotlib 3.10.9, pdfTeX (TeX Live
+2022). Because the fixed-step results depend on solver settings and the runtimes on the
+machine, both are stated explicitly in Chapter~5.\par}

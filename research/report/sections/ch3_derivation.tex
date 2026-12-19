@@ -16,8 +16,12 @@ With $\vec F_{12}=-Gm_1m_2\vec r/r^3$ and $\vec F_{21}=-\vec F_{12}$,
 
 \subsection{Equation of the Centre of Mass}
 Forming $m_1\ddot{\vec r}_1+m_2\ddot{\vec r}_2$ cancels the forces, so
-$M\ddot{\vec R}=\vec 0$ and $\vec R(t)=\vec R_0+\vec V_0t$; choosing the origin at $\vec R_0$
-gives $\vec R\equiv\vec 0$.
+$M\ddot{\vec R}=\vec 0$ and $\vec R(t)=\vec R_0+\vec V_0t$. Choosing the origin at
+$\vec R_0$ alone only gives $\vec R(0)=\vec 0$; $\vec R$ is identically zero solely in the
+centre-of-mass inertial frame, where the origin is placed at the initial centre-of-mass
+position \emph{and} the total centre-of-mass velocity vanishes, $\vec V_0=\vec 0$. In that
+frame $\vec R(t)\equiv\vec 0$ for all $t$, and the individual trajectories reduce to
+$\vec r_1(t)=\frac{m_2}{M}\vec r(t)$ and $\vec r_2(t)=-\frac{m_1}{M}\vec r(t)$.
 
 \subsection{Equation for the Relative Vector}
 Subtracting the accelerations,
@@ -38,6 +42,26 @@ $-G(m_1m_2/M)M\vec r/r^3=-Gm_1m_2\vec r/r^3$, hence
 This algebraic identity holds at every instant.
 
 \subsection{Properties of the Reduced Mass}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\fontsize{8}{9}\selectfont,
+              inner sep=3.5pt, minimum height=0.7cm},
+  arr/.style={-latex, line width=0.6pt}]
+  \node[box, fill=blue!6]   (two)  at (0,0)    {Two-body system\\ $m_1,m_2$};
+  \node[box, fill=blue!6]   (crd)  at (3.3,0)  {Centre of mass $+$ relative\\ $\vec R,\ \vec r$};
+  \node[box, fill=orange!10] (cm)  at (6.9,0.8) {CM motion\\ $\vec R(t)=\vec R_0+\vec V_0t$};
+  \node[box, fill=orange!10] (rel) at (6.9,-0.8){Relative motion\\ $\ddot{\vec r}=-GM\vec r/r^3$};
+  \node[box, fill=green!8]  (mu)  at (10.2,0)  {Reduced mass\\ $\mu\ddot{\vec r}=-Gm_1m_2\vec r/r^3$};
+  \draw[arr] (two) -- (crd);
+  \draw[arr] (crd) -- (cm);
+  \draw[arr] (crd) -- (rel);
+  \draw[arr] (rel) -- (mu);
+\end{tikzpicture}
+\caption{Mathematical reduction flow: from the two-body system to the equivalent one-body
+problem. The centre-of-mass motion decouples exactly.}
+\label{fig:reduction}
+\end{figure}
 Since $\mu^{-1}=m_1^{-1}+m_2^{-1}$ and $M>m_1,m_2$,
 $0<\mu<\min(m_1,m_2)\le M/2$. With $x=m_2/m_1$,
 \begin{equation}
@@ -60,7 +84,16 @@ $\dot{\vec L}=\vec r\times\vec F_{12}=\vec 0$. Substitution yields
   E=\tfrac12MV^2+\tfrac12\mu v^2-\frac{Gm_1m_2}{r}=E_{\mathrm{cm}}+E_{\mathrm{rel}},\qquad
   \vec L_{\mathrm{rel}}=\mu\,\vec r\times\vec v ,
 \end{equation}
-so for $\vec V_0=\vec 0$ both models share $E$ and $L_z$.
+and the total angular momentum separates into a centre-of-mass and a relative part,
+\begin{equation}
+  \vec L_{\mathrm{total}}=\sum_i m_i\,\vec r_i\times\vec v_i
+  =\vec R\times M\vec V+\mu\,\vec r\times\vec v .
+  \label{eq:Lsplit}
+\end{equation}
+In the centre-of-mass inertial frame ($\vec R=\vec 0$, $\vec V=\vec 0$) the two definitions
+coincide, $\vec L_{\mathrm{total}}=\vec L_{\mathrm{rel}}$; in any other frame they differ by
+the centre-of-mass term $\vec R\times M\vec V$, which is not generally zero and is not
+neglected in the numerical diagnostics.
 
 \subsection{Dimensionless Form and Initial Conditions}
 In units $r_0$, $t_0=\sqrt{r_0^3/[G(m_1+m_2)]}$ and energy $Gm_1m_2/r_0$,

@@ -21,7 +21,8 @@ At $v_{\mathrm{circ}}=\sqrt{\kappa/r_0}$, $e=0$ and the bodies circle the baryce
 $r_0m_2/M$ and $r_0m_1/M$. At $1$\,AU, $v_{\mathrm{circ}}=\VCircularSpeed$\,m/s.
 
 \subsection{Elliptical Orbits}
-For $\epsilon<0$ and $v/v_{\mathrm{circ}}=0.80$,
+For $\epsilon<0$ and $v/v_{\mathrm{circ}}=0.82$ (launched at apoapsis with tangential
+velocity, so $e=1-v^2/v_{\mathrm{circ}}^2$),
 $a=\VEllipticalAAU$\,AU, $e=\VEllipticalE$ and $r_p=\VEllipticalPeriAU$\,AU.
 
 \subsection{Parabolic and Hyperbolic Orbits}
@@ -33,6 +34,8 @@ $v_\infty=\sqrt{v^2-v_{\mathrm{esc}}^2}$. The hyperbolic preset
 \subsection{Classification and Reference Configurations}
 Table~\ref{tab:presets} lists eight presets: four vary speed at fixed masses and radius, four
 vary mass ratio up to $10^{-8}$, including Earth--Moon. Orbit type is computed, never assumed.
+The Earth--Moon preset is circularized at the mean separation ($e=0$ by construction); the
+real lunar orbit is eccentric ($e\approx0.055$) and is not modelled here.
 
 \begin{table}[H]
 \centering

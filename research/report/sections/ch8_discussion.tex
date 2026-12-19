@@ -5,56 +5,92 @@
 The problem separates into free centre-of-mass motion and a relative problem with
 $\mu=m_1m_2/M$. The runs confirm $0<\mu\le M/4$: $\mu=m/2$ at equal masses, and $\mu$
 approaches the lighter body at extreme ratios. For Earth--Moon, $\mu=\VMuEarthMoon$\,kg,
-only \VMuEarthMoonRatioPct\ below the Moon's mass; Experiment~8 gives $0.9901$ at
-$10^{-2}$.
+which is $1.21\%$ below the Moon's mass ($\mu/m_{\mathrm{Moon}}=\VMuOverMoon$); the often
+quoted $1.20\%$ is a different quantity, the fraction $\mu/M$ of the total mass.
+Experiment~8 gives $0.9901$ at $m_2/m_1=10^{-2}$.
 
 \subsection{Origin of the Model Differences}
 The trajectories agree to $\VPosDiffElliptical$\,m (elliptical) and $\VPosDiffEarthMoon$\,m
-(Earth--Moon). The difference varies with solver and tolerance, shrinks under tighter
-tolerances and peaks near periapsis, so it measures conditioning, not the reduction.
+(Earth--Moon). The difference varies with solver setting and accumulates over the run, with
+a relative size of order $10^{-14}$; it indicates numerical accumulation in two equivalent
+formulations rather than a defect of the reduction. Since both formulations solve the same
+initial-value problem, a genuine formulation error would not be removed by tighter
+tolerances; the tolerance scaling itself was not measured here and remains future work.
 
 \subsection{Numerical Accuracy and Conservation}
-The slopes $\VOrderEuler$, $\VOrderVerlet$ and $\VOrderRKfour$ match orders 1, 2 and 4;
-Euler's sub-unity slope reflects secular drift. Verlet preserves $L_z$ to round-off and bounds
-energy error, while RK4 gives smaller position error but is not symplectic.
+Verlet and RK4 reproduce their formal orders ($\VOrderVerlet$ and $\VOrderRKfour$). Euler's
+global fit is $\VOrderEuler$; its successive-pair slopes ($0.71$, $0.84$, $0.92$) rise
+towards 1 as the step shrinks, so the shortfall is a pre-asymptotic effect of the narrow
+step range and of Euler's large phase drift, not evidence against first-order convergence.
+We deliberately keep the measured value instead of adjusting it. Verlet preserves $L_z$ to
+round-off and bounds energy error, while RK4 gives smaller position error but is not
+symplectic.
+
+\subsection{Validity of the Reference Solution}
+\label{sec:refvalid}
+DOP853 is a numerical reference, not an exact solution, so its own error was bounded
+independently. For the circular reference orbit the exact solution is
+$\vec r_1(t)=-\frac{m_2}{M}r_0(\cos nt,\sin nt)$ with $n=\sqrt{G(m_1+m_2)/r_0^3}$. Against
+it, the DOP853 reference (4000 output points per period, $\mathrm{rtol}=10^{-12}$) deviates by at
+most $9.7\times10^{-7}$\,m, compared with $1.75\times10^{-3}$\,m for RK4,
+$1.55\times10^{2}$\,m for Verlet and $3.04\times10^{5}$\,m for Euler on the same orbit.
+The reference error is more than three orders of magnitude below the smallest fixed-step
+error, so the accuracy ranking is not reference-limited. A similar bound was not computed
+for the eccentric presets, where no closed-form comparison was implemented; there the
+reference tolerance remains the only control and is stated explicitly.
 
 \subsection{Limitations and Implications}
 The conservation experiments use one circular preset and fixed steps, so constants depend on
 that case while the ordering is robust; relativistic, tidal and three-body effects are
-excluded. For teaching, the comparison makes the theorem numerically measurable.
+excluded. Runtime figures are wall-clock measurements on the machine documented in
+Section~\ref{sec:environment} and are comparative only. For teaching, the comparison makes
+the theorem numerically measurable.
 
 % Chapter 9 — Conclusion
 \section{Conclusion and Future Work}
 
 \subsection{Summary of Findings}
-The reduction was verified against direct integration. Models agree to within
-$9\times10^{-3}$\,m in all presets; the force slope is $\VForceExponent$, and
-$\mu/M\le\VReducedGeneral$. RK4 gave the smallest error ($\VIntErrRKfour$\,m), Euler the
-largest, with measured orders $\VOrderEuler$, $\VOrderVerlet$ and $\VOrderRKfour$.
+The reduction was tested against direct integration. The analytic equivalence is exact; the
+numerical comparison is consistent with it at the tested precision. Models agree to within
+$9\times10^{-3}$\,m in all eight presets (Table~\ref{tab:comparison}); the force slope is
+$\VForceExponent$, and $\mu/M\le\VReducedGeneral$. RK4 gave the smallest discrepancy
+($\VIntErrRKfour$\,m), Euler the largest, with measured slopes $\VOrderEuler$,
+$\VOrderVerlet$ and $\VOrderRKfour$.
 
 \subsection{Achievement of Objectives}
-All five objectives were met: derivation, two cross-validated implementations, eight
-experiments, quantitative confirmation, and the ORBITLAB code, datasets and report.
+The five stated objectives were addressed: the reduction was derived and bounded, both
+models were implemented, eight experiments were run, the numerical behaviour was quantified,
+and the code, datasets and this report were produced.
 
 \subsection{Limitations}
 The scope is Newtonian, planar and non-relativistic; constants refer to the listed presets,
-steps and tolerances.
+steps and tolerances, and the DOP853 reference was independently validated only for the
+circular case.
 
 \subsection{Future Work}
+\label{sec:future}
 Extensions include 3D orbits, post-Newtonian terms, higher-order symplectic schemes,
-adaptive close encounters, three-body dynamics and ephemeris comparison.
+adaptive close encounters, three-body dynamics, ephemeris comparison, and a wider time-step
+sweep that reaches Euler's asymptotic regime.
 
 % References
-{\fontsize{8.5}{10.5}\selectfont
+{\fontsize{9}{11}\selectfont
 \begin{thebibliography}{99}
 \setlength{\itemsep}{0pt}
 \bibitem{taylor2005} J. R. Taylor, \emph{Classical Mechanics}. Sausalito, CA, USA: University Science Books, 2005.
 \bibitem{goldstein2002} H. Goldstein, C. P. Poole, and J. L. Safko, \emph{Classical Mechanics}, 3rd ed. San Francisco, CA, USA: Addison-Wesley, 2002.
 \bibitem{marion2004} J. B. Marion and S. T. Thornton, \emph{Classical Dynamics of Particles and Systems}, 5th ed. Belmont, CA, USA: Thomson Brooks/Cole, 2004.
+\bibitem{battin1999} R. H. Battin, \emph{An Introduction to the Mathematics and Methods of Astrodynamics}, rev. ed. Reston, VA, USA: AIAA, 1999.
 \bibitem{newton1687} I. Newton, \emph{Philosophi\ae{} Naturalis Principia Mathematica}. London, UK: Joseph Streater, 1687.
 \bibitem{kepler1609} J. Kepler, \emph{Astronomia Nova}. Prague, Bohemia, 1609.
+\bibitem{codata2021} E. Tiesinga, P. J. Mohr, D. B. Newell, and B. W. Taylor, ``CODATA recommended values of the fundamental physical constants: 2018,'' \emph{Reviews of Modern Physics}, vol. 93, no. 2, p. 025010, 2021.
 \bibitem{hairer1993} E. Hairer, S. P. N\o{}rsett, and G. Wanner, \emph{Solving Ordinary Differential Equations I: Nonstiff Problems}, 2nd ed. Berlin, Germany: Springer, 1993.
+\bibitem{leimkuhler2004} B. Leimkuhler and S. Reich, \emph{Simulating Hamiltonian Dynamics}. Cambridge, UK: Cambridge University Press, 2004.
+\bibitem{dormand1980} J. R. Dormand and P. J. Prince, ``A family of embedded Runge--Kutta formulae,'' \emph{Journal of Computational and Applied Mathematics}, vol. 6, no. 1, pp. 19--26, 1980.
 \bibitem{virtanen2020} P. Virtanen \emph{et al.}, ``SciPy 1.0: Fundamental algorithms for scientific computing in Python,'' \emph{Nature Methods}, vol. 17, pp. 261--272, Feb. 2020.
+\bibitem{scipydop853} SciPy Developers, ``\texttt{scipy.integrate.DOP853},'' SciPy reference guide. [Online]. Available: \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.DOP853.html}
+\bibitem{harris2020} C. R. Harris \emph{et al.}, ``Array programming with NumPy,'' \emph{Nature}, vol. 585, pp. 357--362, 2020.
+\bibitem{plotly} Plotly Technologies Inc., ``Collaborative data science.'' Montreal, QC, Canada, 2015. [Online]. Available: \url{https://plot.ly}
 \bibitem{fastapi} S. Ram\'irez, ``FastAPI: Modern, fast web framework for building APIs with Python,'' 2018. [Online]. Available: \url{https://fastapi.tiangolo.com}
 \end{thebibliography}
 \addcontentsline{toc}{section}{References}
